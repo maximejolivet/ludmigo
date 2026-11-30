@@ -4,7 +4,7 @@
 # The API, web and mobile apps run on the host machine (see the Makefile).
 services:
   db:
-    image: mariadb:10.11
+    image: mariadb:13.1
     container_name: ludmigo-db
     restart: unless-stopped
     environment:
