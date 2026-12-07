@@ -27,7 +27,7 @@ services:
   # PostgreSQL, au choix à la place de MariaDB : `make db-up DB=postgres`
   # PostgreSQL, as an alternative to MariaDB: `make db-up DB=postgres`
   postgres:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     container_name: ludmigo-postgres
     profiles: ["postgres"]
     restart: unless-stopped
