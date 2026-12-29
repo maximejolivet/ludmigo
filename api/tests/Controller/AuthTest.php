@@ -22,10 +22,12 @@ final class AuthTest extends WebTestCase
         static::getContainer()->get(EntityManagerInterface::class)
             ->getConnection()->executeStatement('DELETE FROM refresh_token');
         static::getContainer()->get(EntityManagerInterface::class)
+            ->getConnection()->executeStatement('DELETE FROM consent');
+        static::getContainer()->get(EntityManagerInterface::class)
             ->getConnection()->executeStatement('DELETE FROM user');
     }
 
-    /** @param array<string, string> $data */
+    /** @param array<string, mixed> $data */
     private function post(string $uri, array $data, ?string $token = null): void
     {
         $headers = ['CONTENT_TYPE' => 'application/json'];
@@ -37,7 +39,28 @@ final class AuthTest extends WebTestCase
 
     private function register(string $email = 'ada@example.com', string $pseudo = 'ada'): void
     {
-        $this->post('/api/auth/register', ['email' => $email, 'password' => self::PASSWORD, 'pseudo' => $pseudo]);
+        $this->post('/api/auth/register', ['email' => $email, 'password' => self::PASSWORD, 'pseudo' => $pseudo, 'acceptTerms' => true]);
+    }
+
+    // Sans acceptation des CGU, pas de compte / Without accepting the terms, no account
+    public function testRegisterRequiresTermsAcceptance(): void
+    {
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada']);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    // Preuve RGPD et choix newsletter enregistrés, avec la version du texte / GDPR proof and newsletter choice recorded, with the text version
+    public function testRegisterRecordsConsents(): void
+    {
+        $this->post('/api/auth/register', ['email' => 'ada@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada', 'acceptTerms' => true]);
+        $this->assertResponseStatusCodeSame(201);
+
+        $rows = static::getContainer()->get(EntityManagerInterface::class)->getConnection()
+            ->fetchAllAssociative('SELECT type, accepted, terms_version FROM consent ORDER BY type');
+        $this->assertSame([
+            ['type' => 'newsletter', 'accepted' => 0, 'terms_version' => '2026-12-26'],
+            ['type' => 'rgpd', 'accepted' => 1, 'terms_version' => '2026-12-26'],
+        ], $rows);
     }
 
     // Une inscription valide crée le compte et ne renvoie jamais le mot de passe
@@ -56,10 +79,10 @@ final class AuthTest extends WebTestCase
     // The password is rejected when too short or without a digit
     public function testRegisterRejectsWeakPassword(): void
     {
-        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'short1', 'pseudo' => 'ada']);
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'short1', 'pseudo' => 'ada', 'acceptTerms' => true]);
         $this->assertResponseStatusCodeSame(422);
 
-        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'only-letters-here', 'pseudo' => 'ada']);
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'only-letters-here', 'pseudo' => 'ada', 'acceptTerms' => true]);
         $this->assertResponseStatusCodeSame(422);
     }
 

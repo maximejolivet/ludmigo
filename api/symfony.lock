@@ -109,7 +109,6 @@
             "ref": "ca0bc067abfb40a8de1b2561b96cbfc2b833c314"
         },
         "files": [
-            ".env.test",
             "phpunit.xml.dist",
             "tests/bootstrap.php",
             "bin/phpunit"

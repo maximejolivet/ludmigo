@@ -1,5 +1,5 @@
-# Services locaux de développement : MariaDB par défaut, PostgreSQL en option (profil "postgres").
-# Local development services: MariaDB by default, PostgreSQL as an option ("postgres" profile).
+# Services locaux de développement : MariaDB et phpMyAdmin.
+# Local development services: MariaDB and phpMyAdmin.
 # L'API, le web et le mobile tournent sur la machine hôte (voir le Makefile).
 # The API, web and mobile apps run on the host machine (see the Makefile).
 services:
@@ -24,28 +24,19 @@ services:
       timeout: 5s
       retries: 20
 
-  # PostgreSQL, au choix à la place de MariaDB : `make db-up DB=postgres`
-  # PostgreSQL, as an alternative to MariaDB: `make db-up DB=postgres`
-  postgres:
-    image: postgres:17-alpine@sha256:a77aa70e641402a21411b92b721c58d10f23b50ae5fdd2333efd22d166e1e5f7
-    container_name: ludmigo-postgres
-    profiles: ["postgres"]
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: ludmigo-phpmyadmin
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       # Identifiants de développement uniquement, jamais en production
       # Development credentials only, never use them in production
-      POSTGRES_DB: ludmigo
-      POSTGRES_USER: ludmigo
-      POSTGRES_PASSWORD: ludmigo
-    ports:
-      - "127.0.0.1:5432:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ludmigo -d ludmigo"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
+      PMA_HOST: db
+      PMA_USER: ludmigo
+      PMA_PASSWORD: ludmigo
 
   proxy:
     image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -64,4 +55,3 @@ services:
 
 volumes:
   db-data:
-  postgres-data:

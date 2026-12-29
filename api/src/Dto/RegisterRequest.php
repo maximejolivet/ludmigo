@@ -27,6 +27,11 @@ final class RegisterRequest
         #[Assert\Length(min: 3, max: 40)]
         #[Assert\Regex(pattern: '/^[A-Za-z0-9_-]+$/', message: 'Letters, digits, hyphens and underscores only.')]
         public readonly string $pseudo = '',
+        // Acceptation des CGU et de la politique de confidentialité, obligatoire / Terms and privacy policy acceptance, required
+        #[Assert\IsTrue(message: 'You must accept the terms to sign up.')]
+        public readonly bool $acceptTerms = false,
+        // Newsletter facultative ; le refus est aussi enregistré / Optional newsletter; a refusal is recorded too
+        public readonly bool $acceptNewsletter = false,
     ) {
     }
 }
