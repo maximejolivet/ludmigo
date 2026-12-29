@@ -34,7 +34,7 @@ Débutant ou joueur confirmé, peu importe : ce qui compte, c'est l'envie de par
 convivial autour d'un jeu. Les rencontres peuvent avoir lieu dans les espaces dédiés déjà présents
 dans une ville, ou dans des bars que nous accompagnons pour développer ce service dans leur établissement.
 
-## Périmètre de la V1
+## Périmètre du lancement
 
 - Lancement dans la grande région Ouest pour l'instant ; le projet ne couvre que la France.
 - Utilisation gratuite pour les joueurs.
@@ -43,14 +43,14 @@ dans une ville, ou dans des bars que nous accompagnons pour développer ce servi
 
 ## Documentation
 
-Les documents de conception sont dans `docs/` : brief projet, PRD, architecture, TRD, schéma backend, parcours, UI/UX, epics, plan d'implémentation et Kanban. Ils sont écrits en français, suivis de leur traduction anglaise.
+Les documents de conception sont dans `docs/` : brief projet, PRD, architecture, TRD, schéma backend, MCD, parcours, UI/UX, epics, plan d'implémentation et Kanban. Ils sont écrits en français, suivis de leur traduction anglaise.
 
 ## Stack technique
 
 | Couche                     | Technologies                                                                            |
 | -------------------------- | --------------------------------------------------------------------------------------- |
 | **Backend (API)**          | [Symfony](https://symfony.com) 7, PHP 8.5, API Platform, Doctrine ORM                   |
-| **Base de données**        | MariaDB 10 ou PostgreSQL 17 (au choix)                                                  |
+| **Base de données**        | PostgreSQL 17 (cible ; MariaDB 10 en local jusqu'à la migration)                                                  |
 | **Web (frontend)**         | [React](https://react.dev) 19, TypeScript, Vite, React Router                           |
 | **Back office**            | React 19, Vite, Tailwind CSS 4, API Platform Admin (react-admin), interface en français |
 | **Mobile (iOS & Android)** | [React Native](https://reactnative.dev) (Expo), TypeScript                              |
@@ -66,14 +66,14 @@ consomment cette même API, ce qui garantit une logique métier unique.
 ```
 ludmigo/
 ├── api/        # Backend Symfony (API REST, authentification, métier)
-├── web/        # Application React (navigateur)
+├── web/        # Application Twig + React (navigateur)
 ├── admin/      # Back office React (API Platform Admin, ROLE_ADMIN)
 ├── mobile/     # Application React Native (iOS & Android)
-├── packages/   # Code partagé entre web et mobile (types, client API, validation)
+├── packages/   # Code partagé entre web et mobile (client API, types, hooks, validation, design tokens, utilitaires)
 ├── docker/     # Images Docker (api, web, mobile) et proxy local (Caddy)
 ├── k8s/        # Manifestes Kubernetes (Kustomize)
 ├── docs/       # Documents de conception
-├── docker-compose.yml  # Services locaux (MariaDB, PostgreSQL en option, proxy local)
+├── docker-compose.yml  # Services locaux (PostgreSQL cible, MariaDB actuel, proxy local)
 ├── Makefile    # Commandes de développement (make help)
 └── README.md
 ```
@@ -204,7 +204,7 @@ make test
 
 ## Licence
 
-Ce projet est sous licence [MIT](LICENSE). *(Fichier `LICENSE` à ajouter.)*
+Ce projet est sous licence MIT (voir le fichier `LICENSE`).
 
 <br>
 
@@ -220,7 +220,7 @@ Ludmigo is a community platform for sharing and discovering board games, and for
 
 Beginner or experienced player, it doesn't matter: what counts is the wish to share a friendly moment around a game. Meetups can take place in the dedicated spaces already present in a city, or in bars we support to develop this service in their venue.
 
-## Scope of V1
+## Scope of launch
 
 - Launch in the Grand Ouest region for now; the project covers France only.
 - Free for players.
@@ -229,14 +229,14 @@ Beginner or experienced player, it doesn't matter: what counts is the wish to sh
 
 ## Documentation
 
-The design documents are in `docs/`: project brief, PRD, architecture, TRD, backend schema, app flow, UI/UX design, epics, implementation plan and Kanban. They are written in French, followed by their English translation.
+The design documents are in `docs/`: project brief, PRD, architecture, TRD, backend schema, MCD, app flow, UI/UX design, epics, implementation plan and Kanban. They are written in French, followed by their English translation.
 
 ## Tech stack
 
 | Layer                      | Technologies                                                                       |
 | -------------------------- | ---------------------------------------------------------------------------------- |
 | **Backend (API)**          | [Symfony](https://symfony.com) 7, PHP 8.5, API Platform, Doctrine ORM              |
-| **Database**               | MariaDB 10 or PostgreSQL 17 (your choice)                                          |
+| **Database**               | PostgreSQL 17 (target; MariaDB 10 locally until the migration)                                          |
 | **Web (frontend)**         | [React](https://react.dev) 19, TypeScript, Vite, React Router                      |
 | **Back office**            | React 19, Vite, Tailwind CSS 4, API Platform Admin (react-admin), French UI        |
 | **Mobile (iOS & Android)** | [React Native](https://reactnative.dev) (Expo), TypeScript                         |
@@ -251,14 +251,14 @@ The Symfony API exposes data through a REST API (JSON). The web and mobile apps 
 ```
 ludmigo/
 ├── api/        # Symfony backend (REST API, authentication, business logic)
-├── web/        # React app (browser)
+├── web/        # Twig + React app (browser)
 ├── admin/      # React back office (API Platform Admin, ROLE_ADMIN)
 ├── mobile/     # React Native app (iOS & Android)
-├── packages/   # Code shared between web and mobile (types, API client, validation)
+├── packages/   # Code shared between web and mobile (API client, types, hooks, validation, design tokens, utilities)
 ├── docker/     # Docker images (api, web, mobile) and local proxy (Caddy)
 ├── k8s/        # Kubernetes manifests (Kustomize)
 ├── docs/       # Design documents
-├── docker-compose.yml  # Local services (MariaDB, optional PostgreSQL, local proxy)
+├── docker-compose.yml  # Local services (PostgreSQL target, current MariaDB, local proxy)
 ├── Makefile    # Development commands (make help)
 └── README.md
 ```
@@ -385,4 +385,4 @@ make test
 
 ## License
 
-This project is licensed under the [MIT](LICENSE) license. *(LICENSE file to be added.)*
+This project is licensed under the MIT license.
