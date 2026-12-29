@@ -1,8 +1,12 @@
 # Epics et user stories
 
-Les identifiants de stories ont la forme `E<epic>-S<story>`. Ils s'utilisent dans les commits et les pull requests, par exemple `feat(api): E4-S2 rejoindre une rencontre`.
+**En bref** : 17 epics, environ 80 stories. Chaque story a un identifiant `E<epic>-S<story>`, à utiliser dans les commits et les pull requests. Exemple : `feat(api): E4-S2 rejoindre une rencontre`. Les stories P0 vont au lancement, les P1 juste après, les P2 plus tard.
+
+**Lire** : chaque epic commence par une ligne « En bref ». Les stories en tableau gardent : l'identifiant, la story, l'étape du plan et la priorité.
 
 ## E1 : Compte et profil (P0)
+
+**En bref** : inscription, profil, RGPD et onboarding.
 
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
@@ -14,6 +18,8 @@ Les identifiants de stories ont la forme `E<epic>-S<story>`. Ils s'utilisent dan
 
 ## E2 : Catalogue de jeux (P0)
 
+**En bref** : parcourir, filtrer, voir un jeu, favoris. Les règles et l'achat viendront plus tard.
+
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
 | E2-S1 | En tant que joueur débutant, je veux parcourir des jeux adaptés aux débutants, afin de choisir un jeu à découvrir sans connaître les règles à l'avance. | 3 | P0 |
@@ -24,6 +30,8 @@ Les identifiants de stories ont la forme `E<epic>-S<story>`. Ils s'utilisent dan
 | E2-S6 | En tant que joueur, je veux choisir et gérer mes jeux favoris (10 au maximum) depuis mon profil, afin de retrouver les jeux que j'aime. | 4 | P0 |
 
 ## E3 : Lieux et carte d'exploration (P0)
+
+**En bref** : carte des lieux et rencontres, filtres, page de lieu. Visibilité des joueurs, suggestions et filtres de date en P2.
 
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
@@ -48,6 +56,8 @@ Les identifiants de stories ont la forme `E<epic>-S<story>`. Ils s'utilisent dan
 - **E3-S9** : étant donné un évènement récurrent, quand le filtre « ce mois-ci » est choisi, alors chaque occurrence du mois apparaît séparément.
 
 ## E4 : Rencontres (P0)
+
+**En bref** : le cœur du P0. Trouver, rejoindre, quitter, créer, valider, annuler une rencontre.
 
 C'est le parcours central du P0 : « trouver et rejoindre une rencontre » (étape 3 du plan d'implémentation).
 
@@ -75,6 +85,8 @@ C'est le parcours central du P0 : « trouver et rejoindre une rencontre » (éta
 
 ## E5 : Avis et notes (P1)
 
+**En bref** : noter un jeu, un lieu, un joueur. Seulement après une participation acceptée.
+
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
 | E5-S1 | En tant que joueur, je veux noter et commenter un jeu ou un lieu après avoir participé à une partie, afin d'aider les autres à choisir. | 4 | P1 |
@@ -83,7 +95,7 @@ C'est le parcours central du P0 : « trouver et rejoindre une rencontre » (éta
 
 ## E6 : Collection personnelle (hors périmètre)
 
-Cet epic est hors périmètre et gardé en réserve.
+**En bref** : hors périmètre. Gardé en réserve.
 
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
@@ -91,6 +103,8 @@ Cet epic est hors périmètre et gardé en réserve.
 | E6-S2 | En tant que joueur, je veux voir les jeux possédés par les personnes de mes rencontres, afin de proposer un jeu. | 4 | Hors périmètre |
 
 ## E7 : Notifications (P0, puis hors périmètre)
+
+**En bref** : emails de rencontre et rappel 24 h avant, en P0. Les alertes de proximité sont hors périmètre.
 
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
@@ -100,6 +114,8 @@ Cet epic est hors périmètre et gardé en réserve.
 
 ## E8 : Application web installable (P1) et application native (hors périmètre)
 
+**En bref** : le web sort d'abord, avec une PWA. L'application native attendra.
+
 Décision : le web sort en premier avec une PWA ; l'application native est hors périmètre.
 
 | ID | Story | Étape | Priorité |
@@ -108,6 +124,8 @@ Décision : le web sort en premier avec une PWA ; l'application native est hors 
 | E8-S2 | En tant que joueur, je veux installer le site sur mon téléphone et recevoir des notifications dans l'application et sur le web, afin d'accéder à la plateforme en mobilité sans télécharger d'application. | 4 | P1 |
 
 ## E9 : Espace professionnel (P1)
+
+**En bref** : un lieu se crée gratuitement, gère sa fiche, ses jeux, ses événements, ses soirées. Quatre publications par mois ; événements illimités. Les abonnements viennent en E17.
 
 L'inscription professionnelle est gratuite et fait partie de l'espace professionnel (P1). Le profil de lieu minimal (E9-S1 à E9-S4) et l'espace professionnel complet (publications, avis et rencontres du lieu : E9-S5 à E9-S7) sont en P1. Un lieu publie quatre publications par mois au maximum ; les événements restent illimités. Les abonnements sont une évolution (voir E17).
 
@@ -133,6 +151,8 @@ L'inscription professionnelle est gratuite et fait partie de l'espace profession
 
 ## E10 : Qualité de la plateforme (transversal)
 
+**En bref** : erreurs claires, accessibilité, responsive, sécurité, hébergement en France. Ces stories conditionnent la fin de chaque étape.
+
 Ces stories ne sont pas des fonctionnalités visibles, mais elles font partie des critères de fin de chaque étape.
 
 | ID | Story | Étape | Priorité |
@@ -148,6 +168,8 @@ Ces stories ne sont pas des fonctionnalités visibles, mais elles font partie de
 
 ## E11 : Contenus et actualités (P1)
 
+**En bref** : blog et pages éditoriales, gérés par l'équipe sans développeur.
+
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
 | E11-S1 | En tant qu'administrateur, je veux publier des actualités et des articles de blog avec texte, photos, vidéos et infographies, afin que le blog attire des joueurs. | 4 | P1 |
@@ -156,6 +178,8 @@ Ces stories ne sont pas des fonctionnalités visibles, mais elles font partie de
 
 ## E12 : Gamification (hors périmètre)
 
+**En bref** : points, tâches et récompenses. Hors périmètre.
+
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
 | E12-S1 | En tant que joueur, je veux des tâches hebdomadaires (organiser une rencontre, écrire un article, donner un avis sur un lieu) qui rapportent des points, afin de rester actif sur la plateforme. | 4 | Hors périmètre |
@@ -163,6 +187,8 @@ Ces stories ne sont pas des fonctionnalités visibles, mais elles font partie de
 | E12-S3 | En tant que joueur, je veux gagner des récompenses offertes par les partenaires (réduction dans un lieu, bon d'achat, jeu offert), afin que mon activité me rapporte des avantages (financement à définir). | 4 | Hors périmètre |
 
 ## E13 : Coordination du groupe et messagerie de la rencontre (P0, puis P1)
+
+**En bref** : conversation de groupe par rencontre, messagerie avec le lieu, et liens externes en P1.
 
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
@@ -173,12 +199,16 @@ Ces stories ne sont pas des fonctionnalités visibles, mais elles font partie de
 
 ## E14 : Formulaire de contact (P1)
 
+**En bref** : un formulaire simple avec choix du sujet. Le formulaire complet est hors périmètre.
+
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
 | E14-S1 | En tant que visiteur, je veux contacter Ludmigo par un formulaire où je choisis un sujet, et voir une page de confirmation, afin de savoir que ma demande est envoyée. | 4 | P1 |
 | E14-S2 | En tant que visiteur, je veux un formulaire complet avec des champs adaptés au sujet, afin que ma demande arrive à la bonne personne. | - | Hors périmètre |
 
 ## E15 : Back office et administration (P0, puis P1)
+
+**En bref** : outil minimal pour saisir le catalogue, les lieux et les soirées ; modération sous 48 h ; comptes et journal en P1.
 
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
@@ -189,12 +219,16 @@ Ces stories ne sont pas des fonctionnalités visibles, mais elles font partie de
 
 ## E16 : Analyse d'audience et SEO (P1)
 
+**En bref** : mesure sans consentement, sitemap et balises meta.
+
 | ID | Story | Étape | Priorité |
 | --- | --- | --- | --- |
 | E16-S1 | En tant que propriétaire de la plateforme, je veux Matomo ou Plausible et Search Console configurés, avec des événements sur les boutons de validation des formulaires (inscription, participation à une rencontre), afin de mesurer le trafic et les conversions. | 5 | P1 |
 | E16-S2 | En tant que propriétaire de la plateforme, je veux un sitemap, des balises meta et un balisage SEO, afin que les pages soient trouvées par les moteurs de recherche. | 5 | P1 |
 
 ## E17 : Évolutions (P2)
+
+**En bref** : abonnements pros, chèque cadeau, tarification, partenariats. Prévu, pas planifié. Prix non fixés.
 
 Ces stories sont prévues mais ne font pas partie du lancement. Elles n'ont pas encore d'étape d'implémentation, et les prix des abonnements ne sont pas fixés.
 
@@ -237,9 +271,13 @@ Ces stories sont prévues mais ne font pas partie du lancement. Elles n'ont pas 
 
 # Epics and user stories
 
-Story identifiers have the form `E<epic>-S<story>`. Use them in commits and pull requests, for example `feat(api): E4-S2 join a meetup`.
+**In short**: 17 epics, about 80 stories. Each story has an identifier `E<epic>-S<story>`, to use in commits and pull requests. Example: `feat(api): E4-S2 join a meetup`. P0 stories go to launch, P1 right after, P2 later.
+
+**How to read**: each epic opens with an "In short" line. The story tables keep: the identifier, the story, the plan step and the priority.
 
 ## E1: Account and profile (P0)
+
+**In short**: sign-up, profile, GDPR and onboarding.
 
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
@@ -251,6 +289,8 @@ Story identifiers have the form `E<epic>-S<story>`. Use them in commits and pull
 
 ## E2: Game catalogue (P0)
 
+**In short**: browse, filter, view a game, favourites. Rules and purchase come later.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E2-S1 | As a beginner player, I want to browse beginner-friendly games, so that I can pick a game to discover without knowing the rules in advance. | 3 | P0 |
@@ -261,6 +301,8 @@ Story identifiers have the form `E<epic>-S<story>`. Use them in commits and pull
 | E2-S6 | As a player, I want to choose and manage my favourite games (10 at most) from my profile, so that I find the games I like. | 4 | P0 |
 
 ## E3: Venues and exploration map (P0)
+
+**In short**: map of venues and meetups, filters, venue page. Player visibility, suggestions and date filters are P2.
 
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
@@ -285,6 +327,8 @@ Story identifiers have the form `E<epic>-S<story>`. Use them in commits and pull
 - **E3-S9**: given a recurring event, when the "this month" filter is chosen, then each occurrence of the month appears separately.
 
 ## E4: Meetups (P0)
+
+**In short**: the core of P0. Find, join, leave, create, validate, cancel a meetup.
 
 This is the core flow of P0: "find and join a meetup" (step 3 of the implementation plan).
 
@@ -312,6 +356,8 @@ This is the core flow of P0: "find and join a meetup" (step 3 of the implementat
 
 ## E5: Reviews and ratings (P1)
 
+**In short**: rate a game, a venue, a player. Only after an accepted participation.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E5-S1 | As a player, I want to rate and comment on a game or a venue after taking part in a game, so that I help others choose. | 4 | P1 |
@@ -319,6 +365,8 @@ This is the core flow of P0: "find and join a meetup" (step 3 of the implementat
 | E5-S3 | As a player, I want to rate the other participants of a meetup I took part in, so that I help others choose whom to invite. | 4 | P1 |
 
 ## E6: Personal collection (out of scope)
+
+**In short**: out of scope. Kept in reserve.
 
 This epic is out of scope and kept in reserve.
 
@@ -329,6 +377,8 @@ This epic is out of scope and kept in reserve.
 
 ## E7: Notifications (P0, then out of scope)
 
+**In short**: meetup emails and a 24 h reminder in P0. Nearby alerts are out of scope.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E7-S1 | As a player, I want to be warned when I join or leave a meetup, or when it is cancelled, so that I miss nothing. | 4 | P0 |
@@ -336,6 +386,8 @@ This epic is out of scope and kept in reserve.
 | E7-S3 | As a player, I want to be warned of new meetups near me, so that I can join them quickly. | - | Out of scope |
 
 ## E8: Installable web app (P1) and native app (out of scope)
+
+**In short**: the web ships first, with a PWA. The native app waits.
 
 Decision: the web ships first with a PWA; the native app is out of scope.
 
@@ -345,6 +397,8 @@ Decision: the web ships first with a PWA; the native app is out of scope.
 | E8-S2 | As a player, I want to install the site on my phone and receive in-app and web notifications, so that I can access the platform on the move without downloading an app. | 4 | P1 |
 
 ## E9: Professional area (P1)
+
+**In short**: a venue signs up for free, manages its page, games, events and evenings. Four posts a month; events unlimited. Subscriptions are in E17.
 
 Professional sign-up is free and is part of the professional area (P1). The minimal venue profile (E9-S1 to E9-S4) and the full professional area (posts, reviews and meetups of the venue: E9-S5 to E9-S7) are P1. A venue publishes four posts per month at most; events remain unlimited. Subscriptions are an evolution (see E17).
 
@@ -370,6 +424,8 @@ Professional sign-up is free and is part of the professional area (P1). The mini
 
 ## E10: Platform quality (cross-cutting)
 
+**In short**: clear errors, accessibility, responsive design, security, hosting in France. These stories gate the end of each step.
+
 These stories are not visible features, but they are part of the completion criteria of every step.
 
 | ID | Story | Step | Priority |
@@ -385,6 +441,8 @@ These stories are not visible features, but they are part of the completion crit
 
 ## E11: Content and news (P1)
 
+**In short**: blog and editorial pages, managed by the team without a developer.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E11-S1 | As an administrator, I want to publish news and blog articles with text, photos, videos and infographics, so that the blog attracts players. | 4 | P1 |
@@ -393,6 +451,8 @@ These stories are not visible features, but they are part of the completion crit
 
 ## E12: Gamification (out of scope)
 
+**In short**: points, tasks and rewards. Out of scope.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E12-S1 | As a player, I want weekly tasks (organise a meetup, write an article, review a venue) that earn points, so that I stay active on the platform. | 4 | Out of scope |
@@ -400,6 +460,8 @@ These stories are not visible features, but they are part of the completion crit
 | E12-S3 | As a player, I want to earn rewards offered by partners (a discount at a venue, a voucher, a free game), so that my activity brings me benefits (funding to be defined). | 4 | Out of scope |
 
 ## E13: Group coordination and meetup messaging (P0, then P1)
+
+**In short**: a group conversation per meetup, messaging with the venue, and external links in P1.
 
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
@@ -410,12 +472,16 @@ These stories are not visible features, but they are part of the completion crit
 
 ## E14: Contact form (P1)
 
+**In short**: a simple form with a choice of subject. The full form is out of scope.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E14-S1 | As a visitor, I want to contact Ludmigo through a form where I choose a subject, and see a confirmation page, so that I know my request was sent. | 4 | P1 |
 | E14-S2 | As a visitor, I want a full form with fields adapted to the subject, so that my request reaches the right person. | - | Out of scope |
 
 ## E15: Back office and administration (P0, then P1)
+
+**In short**: a minimal tool to enter the catalogue, venues and evenings; moderation within 48 h; accounts and log in P1.
 
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
@@ -426,12 +492,16 @@ These stories are not visible features, but they are part of the completion crit
 
 ## E16: Analytics and SEO (P1)
 
+**In short**: measurement without consent, sitemap and meta tags.
+
 | ID | Story | Step | Priority |
 | --- | --- | --- | --- |
 | E16-S1 | As the platform owner, I want Matomo or Plausible and Search Console configured, with events on form submit buttons (sign-up, joining a meetup), so that I measure traffic and conversions. | 5 | P1 |
 | E16-S2 | As the platform owner, I want a sitemap, meta tags and SEO markup, so that pages are found by search engines. | 5 | P1 |
 
 ## E17: Evolutions (P2)
+
+**In short**: pro subscriptions, gift card, pricing, partnerships. Planned, not scheduled. Prices not set.
 
 These stories are planned but are not part of the launch. They have no implementation step yet, and subscription prices are not set.
 

@@ -27,23 +27,26 @@
 
 # Ludmigo | Démocratisons le jeu !
 
-Ludmigo est une plateforme communautaire pour partager et découvrir les jeux de société,
-et faciliter la rencontre entre joueurs et lieux de jeu.
+**En bref** : Ludmigo aide les joueurs à trouver une table et des partenaires de jeu. Ce dépôt contient la documentation de conception et le code de départ.
 
-Débutant ou joueur confirmé, peu importe : ce qui compte, c'est l'envie de partager un moment
-convivial autour d'un jeu. Les rencontres peuvent avoir lieu dans les espaces dédiés déjà présents
-dans une ville, ou dans des bars que nous accompagnons pour développer ce service dans leur établissement.
+Ludmigo est une plateforme communautaire pour partager et découvrir les jeux de société, et faciliter la rencontre entre joueurs et lieux de jeu.
+
+Débutant ou confirmé, peu importe : l'envie de partager un moment convivial autour d'un jeu suffit. Les rencontres ont lieu dans les espaces dédiés d'une ville, ou dans des bars que nous accompagnons.
 
 ## Périmètre du lancement
 
-- Lancement dans la grande région Ouest pour l'instant ; le projet ne couvre que la France.
-- Utilisation gratuite pour les joueurs.
-- Inscription gratuite pour les lieux (bars, ludothèques, associations, boutiques) au lancement.
-- Les abonnements professionnels avec paiement en ligne et le chèque cadeau sont prévus dans une évolution ultérieure.
+- Lancement dans la grande région Ouest. France seulement pour l'instant.
+- Gratuit pour les joueurs.
+- Inscription gratuite pour les lieux (bars, ludothèques, associations, boutiques).
+- Plus tard : abonnements pros avec paiement en ligne, chèque cadeau.
 
 ## Documentation
 
-Les documents de conception sont dans `docs/` : brief projet, PRD, architecture, TRD, schéma backend, MCD, parcours, UI/UX, epics, plan d'implémentation et Kanban. Ils sont écrits en français, suivis de leur traduction anglaise.
+Les documents de conception sont dans `docs/` : brief, PRD, architecture, TRD, schéma backend, MCD, parcours, UI/UX, epics, plan d'implémentation et Kanban.
+
+**Par où commencer** : `docs/00_INDEX.md`. Il indique quel document lire selon votre besoin.
+
+Chaque document a la version française, suivie de la traduction anglaise.
 
 ## Stack technique
 
@@ -58,8 +61,7 @@ Les documents de conception sont dans `docs/` : brief projet, PRD, architecture,
 | **Tests**                  | PHPUnit (API), Vitest + Testing Library (web), Vitest (back office), Jest (mobile)      |
 | **Environnement local**    | Docker Compose                                                                          |
 
-L'API Symfony expose les données via une API REST (JSON). Les applications web et mobile
-consomment cette même API, ce qui garantit une logique métier unique.
+L'API Symfony expose les données en REST (JSON). Web et mobile utilisent la même API : une seule logique métier.
 
 ## Architecture
 
@@ -78,14 +80,11 @@ ludmigo/
 └── README.md
 ```
 
-Principes :
+Trois règles :
 
-- **Une seule source de vérité** : la logique métier vit dans `api/`. Web et mobile n'affichent
-  et n'envoient que des données.
-- **Contrats typés** : les réponses de l'API sont typées côté front via `packages/`, pour éviter
-  les écarts entre le backend et les clients.
-- **Mobile et web séparés** : deux applications distinctes, avec un code partagé minimal
-  (logique, types, validations) et une UI spécifique à chaque plateforme.
+1. **Une seule source de vérité** : la logique métier vit dans `api/`. Web et mobile affichent et envoient, sans plus.
+2. **Contrats typés** : les réponses de l'API sont typées côté front via `packages/`. Pas d'écart entre backend et clients.
+3. **Mobile et web séparés** : deux applications, peu de code partagé (logique, types, validations), une UI propre à chaque plateforme.
 
 > Le dépôt contient la documentation de conception (`docs/`) et le code de départ : API Symfony, web, back office, mobile (squelette) et configuration de déploiement.
 
@@ -102,7 +101,13 @@ Principes :
 
 ## Installation
 
-Démarrage rapide avec `make` : `make setup` (première fois : dépendances, `/etc/hosts`, base de données, migrations), puis `make dev` (base, proxy local, API, web et back office). `make urls` affiche les adresses et `make help` liste toutes les commandes.
+**En bref** : `make setup` une seule fois, puis `make dev` à chaque session.
+
+1. `make setup` : dépendances, `/etc/hosts`, base de données, migrations (première fois seulement).
+2. `make dev` : lance base, proxy local, API, web et back office.
+3. `make urls` affiche les adresses. `make help` liste toutes les commandes.
+
+Adresses :
 
 - Web : http://ludmigo.test
 - API : http://ludmigo.test/api (documentation : `/api/docs`, publique en dev, interdite en production)
@@ -195,12 +200,11 @@ make test
 ## Contribuer
 
 1. Créez une branche depuis `develop` : `feature/<sujet>` ou `fix/<sujet>`.
-2. Suivez la convention [Conventional Commits](https://www.conventionalcommits.org) :
-   `feat(api): ...`, `fix(web): ...`, `docs(readme): ...`.
-3. Vérifiez que les tests et les linters passent avant d'ouvrir une Pull Request vers `develop`.
-4. Une modification d'API doit être accompagnée de la mise à jour des types partagés dans `packages/`.
-5. Les commentaires et la documentation s'écrivent en français, suivis de leur traduction anglaise.
-6. Notez tout changement visible dans `CHANGELOG.md` (section « Non publié ») : la page « Nouveautés » du back office l'affiche.
+2. Commits en [Conventional Commits](https://www.conventionalcommits.org) : `feat(api): ...`, `fix(web): ...`, `docs(readme): ...`.
+3. Avant d'ouvrir une Pull Request vers `develop` : tests et linters passent.
+4. Modification d'API ? Mettez à jour les types partagés dans `packages/`.
+5. Commentaires et documentation : en français, suivis de la traduction anglaise.
+6. Visible par les utilisateurs ? Notez-le dans `CHANGELOG.md` (section « Non publié ») : la page « Nouveautés » du back office l'affiche.
 
 ## Licence
 
@@ -216,20 +220,26 @@ Ce projet est sous licence MIT (voir le fichier `LICENSE`).
 
 # Ludmigo | Let's democratise board gaming!
 
+**In short**: Ludmigo helps players find a table and playing partners. This repository holds the design documentation and the starter code.
+
 Ludmigo is a community platform for sharing and discovering board games, and for making it easier for players to meet and play at game venues.
 
-Beginner or experienced player, it doesn't matter: what counts is the wish to share a friendly moment around a game. Meetups can take place in the dedicated spaces already present in a city, or in bars we support to develop this service in their venue.
+Beginner or experienced, it doesn't matter: the wish to share a friendly moment around a game is enough. Meetups happen in a city's dedicated spaces, or in bars we support.
 
 ## Scope of launch
 
-- Launch in the Grand Ouest region for now; the project covers France only.
+- Launch in the Grand Ouest region. France only for now.
 - Free for players.
-- Free sign-up for venues (bars, game libraries, associations, shops) at launch.
-- Professional subscriptions with online payment and the gift card are planned as a later evolution.
+- Free sign-up for venues (bars, game libraries, associations, shops).
+- Later: professional subscriptions with online payment, gift card.
 
 ## Documentation
 
-The design documents are in `docs/`: project brief, PRD, architecture, TRD, backend schema, MCD, app flow, UI/UX design, epics, implementation plan and Kanban. They are written in French, followed by their English translation.
+The design documents are in `docs/`: brief, PRD, architecture, TRD, backend schema, MCD, app flow, UI/UX design, epics, implementation plan and Kanban.
+
+**Where to start**: `docs/00_INDEX.md`. It tells you which document to read for your need.
+
+Each document has the French version, followed by the English translation.
 
 ## Tech stack
 
@@ -244,7 +254,7 @@ The design documents are in `docs/`: project brief, PRD, architecture, TRD, back
 | **Tests**                  | PHPUnit (API), Vitest + Testing Library (web), Vitest (back office), Jest (mobile) |
 | **Local environment**      | Docker Compose                                                                     |
 
-The Symfony API exposes data through a REST API (JSON). The web and mobile apps consume this same API, which guarantees a single business logic.
+The Symfony API exposes data as REST (JSON). Web and mobile use the same API: one business logic.
 
 ## Architecture
 
@@ -263,11 +273,11 @@ ludmigo/
 └── README.md
 ```
 
-Principles:
+Three rules:
 
-- **Single source of truth**: business logic lives in `api/`. Web and mobile only display and send data.
-- **Typed contracts**: API responses are typed on the front end via `packages/`, to avoid mismatches between the backend and the clients.
-- **Separate mobile and web apps**: two distinct applications, with minimal shared code (logic, types, validations) and a UI specific to each platform.
+1. **Single source of truth**: business logic lives in `api/`. Web and mobile display and send data, nothing more.
+2. **Typed contracts**: API responses are typed on the front end via `packages/`. No mismatch between backend and clients.
+3. **Separate mobile and web apps**: two apps, little shared code (logic, types, validations), a UI specific to each platform.
 
 > The repository contains the design documentation (`docs/`) and the starter code: Symfony API, web app, back office, mobile (skeleton) and deployment configuration.
 
@@ -284,7 +294,13 @@ Principles:
 
 ## Installation
 
-Quick start with `make`: `make setup` (first time: dependencies, `/etc/hosts`, database, migrations), then `make dev` (database, local proxy, API, web app and back office). `make urls` shows the addresses and `make help` lists every command.
+**In short**: `make setup` once, then `make dev` each session.
+
+1. `make setup`: dependencies, `/etc/hosts`, database, migrations (first time only).
+2. `make dev`: starts database, local proxy, API, web app and back office.
+3. `make urls` shows the addresses. `make help` lists every command.
+
+Addresses:
 
 - Web: http://ludmigo.test
 - API: http://ludmigo.test/api (documentation: `/api/docs`, public in dev, forbidden in production)
@@ -377,11 +393,11 @@ make test
 ## Contributing
 
 1. Create a branch from `develop`: `feature/<topic>` or `fix/<topic>`.
-2. Follow the [Conventional Commits](https://www.conventionalcommits.org) convention: `feat(api): ...`, `fix(web): ...`, `docs(readme): ...`.
-3. Make sure the tests and linters pass before opening a Pull Request to `develop`.
-4. An API change must come with an update of the shared types in `packages/`.
-5. Comments and documentation are written in French, followed by their English translation.
-6. Record any visible change in `CHANGELOG.md` ("Unreleased" section): the back office "Nouveautés" page shows it.
+2. Use [Conventional Commits](https://www.conventionalcommits.org): `feat(api): ...`, `fix(web): ...`, `docs(readme): ...`.
+3. Before opening a Pull Request to `develop`: tests and linters pass.
+4. API change? Update the shared types in `packages/`.
+5. Comments and documentation: in French, followed by the English translation.
+6. Visible to users? Note it in `CHANGELOG.md` ("Unreleased" section): the back office "Nouveautés" page shows it.
 
 ## License
 

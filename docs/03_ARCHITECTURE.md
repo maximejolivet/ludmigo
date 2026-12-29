@@ -1,5 +1,7 @@
 # Architecture technique
 
+**En bref** : une seule API (Symfony) porte toute la logique. Le web et le mobile ne font qu'afficher et envoyer. Règle : une modification d'API met à jour `packages/`.
+
 ## Vue d'ensemble
 
 ```
@@ -9,7 +11,7 @@
                           └── services externes (email, push, géocodage)
 ```
 
-Ludmigo est un monorepo composé de cinq parties :
+Ludmigo est un monorepo de cinq parties :
 
 | Dossier | Rôle | Stack |
 | --- | --- | --- |
@@ -17,44 +19,48 @@ Ludmigo est un monorepo composé de cinq parties :
 | `web/` | Application navigateur et pages publiques | Twig, React 19, Vite, React Router, TypeScript |
 | `admin/` | Back office (réservé à `ROLE_ADMIN`) | React 19, Vite, API Platform Admin, TypeScript |
 | `mobile/` | Application iOS et Android (hors périmètre, squelette seulement) | React Native 0.88, Expo, TypeScript |
-| `packages/` | Types, client API, hooks, validation, design tokens et utilitaires partagés entre web et mobile | TypeScript, npm workspaces |
+| `packages/` | Types, client API, hooks, validation, design tokens, utilitaires partagés | TypeScript, npm workspaces |
 
-**Règle** : la logique métier ne vit que dans `api/`. Le web et le mobile affichent des données et envoient des actions utilisateur. Toute modification de l'API met à jour les types dans `packages/`.
+**Règle** : la logique métier vit seulement dans `api/`. Web et mobile affichent les données et envoient les actions de l'utilisateur. Toute modification de l'API met à jour les types dans `packages/`.
 
 ## Structure du backend (`api/`)
 
-Couches. Les ressources `Game` et `User`, l'authentification JWT et la commande `app:user:promote` existent ; les voters et les services métier restent à écrire :
+Déjà en place : les ressources `Game` et `User`, l'authentification JWT, la commande `app:user:promote`.
+À écrire : les voters et les services métier.
 
-- **Ressources (API Platform)** : une ressource par entité exposée aux clients, avec ses opérations (lecture, création, rejoindre, quitter).
-- **Entités (Doctrine)** : les tables décrites dans le schéma du backend.
-- **Voters (Symfony)** : un voter par ressource protégée, pour vérifier le rôle et la propriété de chaque écriture (un utilisateur ne modifie que ses propres rencontres et son profil).
-- **Services** : règles métier qui touchent plusieurs entités, comme la capacité d'une rencontre et la règle « une seule participation par utilisateur et par rencontre ».
-- **Erreurs** : un format d'erreur unique, RFC 7807.
+1. **Ressources (API Platform)** : une ressource par entité exposée. Chacune a ses opérations (lire, créer, rejoindre, quitter).
+2. **Entités (Doctrine)** : les tables décrites dans le schéma backend.
+3. **Voters (Symfony)** : un voter par ressource protégée. Il vérifie le rôle et la propriété de chaque écriture. Un utilisateur ne modifie que ses rencontres et son profil.
+4. **Services** : les règles qui touchent plusieurs entités. Exemples : la capacité d'une rencontre, et « une seule participation par utilisateur et par rencontre ».
+5. **Erreurs** : un seul format, RFC 7807.
 
 ## Données
 
-Entités : le détail (noms, champs, relations) est dans `05_BACKEND_SCHEMA.md`, section « Entités ». Les entités hors périmètre (collection personnelle, gamification) et le formulaire de contact ne figurent pas dans ce schéma.
+- Le détail (noms, champs, relations) est dans `05_BACKEND_SCHEMA.md`, section « Entités ».
+- Hors ce schéma : les entités hors périmètre (collection personnelle, gamification) et le formulaire de contact.
 
-- Les migrations se créent avec `php bin/console make:migration` et se relisent avant chaque commit.
-- Une colonne n'est jamais supprimée dans la même migration que le code qui cesse de l'utiliser : le code change d'abord, la colonne est supprimée dans une migration ultérieure.
-- Suppression logique sur `User` (`deleted_at`), avec anonymisation des rencontres passées.
+Règles :
+
+- Créer une migration : `php bin/console make:migration`. Relire avant chaque commit.
+- **Ne jamais supprimer une colonne dans la même migration que le code qui cesse de l'utiliser.** D'abord le code, ensuite la colonne, dans une migration ultérieure.
+- Suppression logique sur `User` (`deleted_at`). Les rencontres passées sont anonymisées.
 
 ## Clients
 
-- **Web et mobile** appellent les mêmes endpoints. Chaque client a son interface, adaptée à sa plateforme. Le code partagé se limite aux paquets de `packages/` (types, client API, hooks, validation, design tokens, utilitaires).
-- **Navigation** : les pages publiques sont rendues en Twig pour l'indexation ; l'espace connecté suit les écrans de l'application avec React Router.
-- **Back office** : application web séparée (`admin/`, API Platform Admin) réservée à `ROLE_ADMIN`, qui consomme la même API et se connecte avec le même JWT, pour le catalogue, les articles, les pages éditoriales, la modération, les comptes administrateurs et le journal d'audit.
+- **Web et mobile** appellent les mêmes endpoints. Chaque client a sa propre interface. Le code partagé se limite à `packages/`.
+- **Navigation** : les pages publiques sont en Twig, pour l'indexation. L'espace connecté suit les écrans de l'application, avec React Router.
+- **Back office** : application séparée (`admin/`, API Platform Admin), réservée à `ROLE_ADMIN`. Elle utilise la même API et le même JWT. Elle gère : catalogue, articles, pages éditoriales, modération, comptes administrateurs, journal d'audit.
 
 ## Sécurité
 
 - **Rôles** : `ROLE_USER` (joueur), `ROLE_PLACE` (gestionnaire de lieu), `ROLE_ADMIN` (modération et catalogue).
 - **Authentification** : email et mot de passe, jetons JWT avec rafraîchissement.
-- **Autorisation** : voters Symfony sur chaque endpoint en écriture.
+- **Autorisation** : voters Symfony sur chaque endpoint d'écriture.
 - **Mots de passe** : hachés avec le hasher natif de Symfony.
-- **Secrets** : variables d'environnement uniquement, jamais dans le dépôt.
-- **Données personnelles** : RGPD (consentement, export, suppression). Les emails et mots de passe ne sont jamais journalisés.
-- **Journal d'audit** : chaque action de l'administration et chaque suppression est tracée (acteur, date, valeurs avant et après).
-- **Pages légales** : CGU, mentions légales, politique de cookies et bandeau de consentement, à faire valider par un juriste avant la mise en ligne.
+- **Secrets** : variables d'environnement seulement. Jamais dans le dépôt.
+- **Données personnelles** : RGPD (consentement, export, suppression). Emails et mots de passe ne sont jamais journalisés.
+- **Journal d'audit** : chaque action d'administration et chaque suppression est tracée (acteur, date, valeurs avant et après).
+- **Pages légales** : CGU, mentions légales, politique de cookies, bandeau de consentement. Un juriste les valide avant la mise en ligne.
 
 ## Intégrations
 
@@ -62,11 +68,11 @@ Entités : le détail (noms, champs, relations) est dans `05_BACKEND_SCHEMA.md`,
 | --- | --- | --- |
 | Notifications web push (PWA) | Notifications dans le navigateur ou la PWA installée | Prévu (étape 4, P1) |
 | Email transactionnel | Réinitialisation du mot de passe, notifications | Fournisseur européen (ex. Brevo) |
-| Géocodage et distance | Adresses des lieux, recherche près de chez moi | OpenStreetMap (Nominatim) |
+| Géocodage et distance | Adresses des lieux, recherche « près de chez moi » | OpenStreetMap (Nominatim) |
 | Stockage de fichiers | Photos des jeux et des lieux | Stockage objet compatible S3 |
 | Analyse d'audience | Matomo ou Plausible (sans consentement) et Search Console | Prévu (étape 5) |
-| Affiliation boutique de jeux de société | Liens vers les fiches produits, suivi des clics | Prévu (étape 4) |
-| Paiement (évolution) | Abonnements professionnels et chèque cadeau, P2 | Stripe, branché avec les abonnements |
+| Affiliation boutique | Liens vers les fiches produits, suivi des clics | Prévu (étape 4) |
+| Paiement (évolution) | Abonnements pros et chèque cadeau, P2 | Stripe, branché avec les abonnements |
 
 ## Environnements
 
@@ -74,24 +80,24 @@ Entités : le détail (noms, champs, relations) est dans `05_BACKEND_SCHEMA.md`,
 | --- | --- | --- |
 | Local | Docker Compose (PostgreSQL), serveurs de dev web, mobile et API | Mis en place à l'étape 1 |
 | Préproduction | Mêmes services que la production, comptes de test par rôle | À mettre en place (hébergement en France pour l'API et le web) |
-| Production | API et web ; hébergement en France (prévu) | À mettre en place avant la mise en production |
+| Production | API et web. Hébergement en France (prévu) | À mettre en place avant la mise en production |
 
 ## Contrôles qualité
 
-Chaque pull request vers `develop` lance les contrôles des parties touchées : PHP-CS-Fixer, PHPStan, PHPUnit, TypeScript (`tsc`), oxlint (back office), Vitest, Jest. Renovate maintient les dépendances à jour.
+Chaque pull request vers `develop` lance les contrôles des parties touchées : PHP-CS-Fixer, PHPStan, PHPUnit, `tsc`, oxlint (back office), Vitest, Jest. Renovate tient les dépendances à jour.
 
 ## Décisions prises
 
-- **CMS** : pas de CMS externe (WordPress ou Drupal). Les articles, actualités et pages éditoriales sont gérés dans l'application, via le back office, et stockés par l'API. Raison : une seule logique métier et un seul socle d'authentification.
-- **Inscription professionnelle** : gratuite au lancement ; les abonnements sont une évolution.
-- **Hébergement de l'API et de la base** : en France (prévu), un VPS dimensionné au départ à 2 vCPU et 4 Go de RAM.
+- **CMS** : pas de CMS externe (WordPress, Drupal). Articles, actualités et pages éditoriales vivent dans le back office et sont stockés par l'API. Raison : une seule logique métier, un seul socle d'authentification.
+- **Inscription pro** : gratuite au lancement. Les abonnements viendront après.
+- **Hébergement API et base** : en France (prévu). Un VPS, au départ 2 vCPU et 4 Go de RAM.
 - **Cartographie** : OpenStreetMap (Leaflet, Nominatim), sans coût à la requête.
-- **Authentification** : JWT seul (email et mot de passe) ; un fournisseur externe pourra s'ajouter plus tard.
-- **Stockage des photos** : stockage objet compatible S3.
-- **Paiement** : Stripe, pour la phase des abonnements. Aucun paquet de paiement n'est ajouté avant cette phase, et il est alors validé avec le porteur du projet.
-- **Base de données** : PostgreSQL uniquement. MariaDB est retiré lors de la migration.
-- **Monorepo** : `web/`, `admin/`, `mobile/`, `api/` et `packages/`, gérés avec npm workspaces.
-- **Rendu web** : Twig pour les pages publiques ; React pour les interactions et l'espace connecté.
+- **Authentification** : JWT seul (email et mot de passe). Un fournisseur externe pourra venir plus tard.
+- **Photos** : stockage objet compatible S3.
+- **Paiement** : Stripe, pour la phase des abonnements. Aucun paquet de paiement avant cette phase. Il sera alors validé avec le porteur du projet.
+- **Base** : PostgreSQL seulement. MariaDB est retiré pendant la migration.
+- **Monorepo** : `web/`, `admin/`, `mobile/`, `api/`, `packages/`, en npm workspaces.
+- **Rendu web** : Twig pour les pages publiques. React pour les interactions et l'espace connecté.
 
 <br>
 
@@ -103,6 +109,8 @@ Chaque pull request vers `develop` lance les contrôles des parties touchées : 
 
 # Technical architecture
 
+**In short**: one Symfony API holds all the logic. Web and mobile only display and send. Rule: any API change updates `packages/`.
+
 ## Overview
 
 ```
@@ -112,41 +120,45 @@ Chaque pull request vers `develop` lance les contrôles des parties touchées : 
                           └── external services (email, push, geocoding)
 ```
 
-Ludmigo is a monorepo made of five parts:
+Ludmigo is a monorepo of five parts:
 
 | Folder | Role | Stack |
 | --- | --- | --- |
 | `api/` | Business source of truth: REST API, rules, persistence | Symfony 7, PHP 8.5, API Platform, Doctrine, PostgreSQL |
-| `web/` | Browser application and public pages | Twig, React 19, Vite, React Router, TypeScript |
+| `web/` | Browser app and public pages | Twig, React 19, Vite, React Router, TypeScript |
 | `admin/` | Back office (reserved for `ROLE_ADMIN`) | React 19, Vite, API Platform Admin, TypeScript |
 | `mobile/` | iOS and Android app (out of scope, skeleton only) | React Native 0.88, Expo, TypeScript |
-| `packages/` | Types, API client, hooks, validation, design tokens and utilities shared between web and mobile | TypeScript, npm workspaces |
+| `packages/` | Types, API client, hooks, validation, design tokens, utilities shared by web and mobile | TypeScript, npm workspaces |
 
 **Rule**: business logic lives only in `api/`. Web and mobile display data and send user actions. Any API change updates the types in `packages/`.
 
 ## Backend structure (`api/`)
 
-Layers. The `Game` and `User` resources, JWT authentication and the `app:user:promote` command exist; voters and business services are still to be written:
+Already in place: the `Game` and `User` resources, JWT authentication, the `app:user:promote` command.
+Still to write: the voters and the business services.
 
-- **Resources (API Platform)**: one resource per entity exposed to clients, with its operations (read, create, join, leave).
-- **Entities (Doctrine)**: the tables described in the backend schema.
-- **Voters (Symfony)**: one voter per protected resource, to check the role and ownership of every write (a user only edits their own meetups and profile).
-- **Services**: business rules that touch several entities, such as a meetup's capacity and the "one participation per user per meetup" rule.
-- **Errors**: a single error format, RFC 7807.
+1. **Resources (API Platform)**: one resource per entity exposed. Each has its operations (read, create, join, leave).
+2. **Entities (Doctrine)**: the tables described in the backend schema.
+3. **Voters (Symfony)**: one voter per protected resource. It checks the role and ownership of every write. A user edits only their own meetups and profile.
+4. **Services**: rules that touch several entities. Examples: a meetup's capacity, and "one participation per user per meetup".
+5. **Errors**: one format, RFC 7807.
 
 ## Data
 
-Entities: the details (names, fields, relations) are in `05_BACKEND_SCHEMA.md`, section "Entities". The out-of-scope entities (personal collection, gamification) and the contact form are not in this schema.
+- Details (names, fields, relations) are in `05_BACKEND_SCHEMA.md`, section "Entities".
+- Not in that schema: out-of-scope entities (personal collection, gamification) and the contact form.
 
-- Migrations are created with `php bin/console make:migration` and reviewed before every commit.
-- A column is never dropped in the same migration as the code that stops using it: the code changes first, the column is dropped in a later migration.
-- Soft delete on `User` (`deleted_at`), with anonymisation of past meetups.
+Rules:
+
+- Create a migration with `php bin/console make:migration`. Review it before every commit.
+- **Never drop a column in the same migration as the code that stops using it.** Code first, column in a later migration.
+- Soft delete on `User` (`deleted_at`). Past meetups are anonymised.
 
 ## Clients
 
-- **Web and mobile** call the same endpoints. Each client has its own interface, adapted to its platform. Shared code is limited to the `packages/` packages (types, API client, hooks, validation, design tokens, utilities).
-- **Navigation**: public pages are rendered in Twig for indexing; the logged-in area follows the application screens with React Router.
-- **Back office**: a separate web application (`admin/`, API Platform Admin) reserved for `ROLE_ADMIN`, which consumes the same API and signs in with the same JWT, for the catalogue, articles, editorial pages, moderation, administrator accounts and the audit log.
+- **Web and mobile** call the same endpoints. Each has its own interface. Shared code is limited to `packages/`.
+- **Navigation**: public pages are in Twig, for indexing. The logged-in area follows the app screens, with React Router.
+- **Back office**: separate app (`admin/`, API Platform Admin), reserved for `ROLE_ADMIN`. It uses the same API and the same JWT. It manages: catalogue, articles, editorial pages, moderation, administrator accounts, audit log.
 
 ## Security
 
@@ -154,10 +166,10 @@ Entities: the details (names, fields, relations) are in `05_BACKEND_SCHEMA.md`, 
 - **Authentication**: email and password, JWT tokens with refresh.
 - **Authorisation**: Symfony voters on every write endpoint.
 - **Passwords**: hashed with Symfony's native hasher.
-- **Secrets**: environment variables only, never in the repository.
+- **Secrets**: environment variables only. Never in the repository.
 - **Personal data**: GDPR (consent, export, deletion). Emails and passwords are never logged.
 - **Audit log**: every administration action and every deletion is traced (actor, date, before and after values).
-- **Legal pages**: terms of use, legal notice, cookie policy and consent banner, to be validated by a lawyer before going live.
+- **Legal pages**: terms of use, legal notice, cookie policy, consent banner. A lawyer validates them before going live.
 
 ## Integrations
 
@@ -168,8 +180,8 @@ Entities: the details (names, fields, relations) are in `05_BACKEND_SCHEMA.md`, 
 | Geocoding and distance | Venue addresses, "near me" search | OpenStreetMap (Nominatim) |
 | File storage | Game and venue photos | S3-compatible object storage |
 | Analytics | Matomo or Plausible (no consent needed) and Search Console | Planned (step 5) |
-| Board game shop affiliation | Links to product pages, click tracking | Planned (step 4) |
-| Payment (evolution) | Professional subscriptions and gift card, P2 | Stripe, plugged in with the subscriptions |
+| Shop affiliation | Links to product pages, click tracking | Planned (step 4) |
+| Payment (evolution) | Pro subscriptions and gift card, P2 | Stripe, plugged in with the subscriptions |
 
 ## Environments
 
@@ -177,21 +189,21 @@ Entities: the details (names, fields, relations) are in `05_BACKEND_SCHEMA.md`, 
 | --- | --- | --- |
 | Local | Docker Compose (PostgreSQL), web, mobile and API dev servers | Set up in step 1 |
 | Staging | Same services as production, test accounts per role | To set up (hosting in France for the API and the web) |
-| Production | API and web; hosting in France (planned) | To set up before going live |
+| Production | API and web. Hosting in France (planned) | To set up before going live |
 
 ## Quality checks
 
-Every pull request to `develop` runs the checks for the parts it touches: PHP-CS-Fixer, PHPStan, PHPUnit, TypeScript (`tsc`), oxlint (back office), Vitest, Jest. Renovate keeps dependencies up to date.
+Every pull request to `develop` runs the checks for the parts it touches: PHP-CS-Fixer, PHPStan, PHPUnit, `tsc`, oxlint (back office), Vitest, Jest. Renovate keeps dependencies up to date.
 
 ## Decisions made
 
-- **CMS**: no external CMS (WordPress or Drupal). Articles, news and editorial pages are managed in the application, through the back office, and stored by the API. Reason: one business logic and one authentication base.
-- **Professional sign-up**: free at launch; subscriptions are an evolution.
-- **API and database hosting**: in France (planned), a VPS sized at first at 2 vCPU and 4 GB of RAM.
-- **Mapping**: OpenStreetMap (Leaflet, Nominatim), with no per-request cost.
-- **Authentication**: JWT only (email and password); an external provider may be added later.
-- **Photo storage**: S3-compatible object storage.
-- **Payment**: Stripe, for the subscription phase. No payment package is added before that phase, and it is then validated with the project owner.
+- **CMS**: no external CMS (WordPress, Drupal). Articles, news and editorial pages live in the back office and are stored by the API. Reason: one business logic, one authentication base.
+- **Pro sign-up**: free at launch. Subscriptions come later.
+- **API and database hosting**: in France (planned). One VPS, 2 vCPU and 4 GB RAM to start.
+- **Mapping**: OpenStreetMap (Leaflet, Nominatim), no per-request cost.
+- **Authentication**: JWT only (email and password). An external provider may come later.
+- **Photos**: S3-compatible object storage.
+- **Payment**: Stripe, for the subscription phase. No payment package before that phase. It is then validated with the project owner.
 - **Database**: PostgreSQL only. MariaDB is removed during the migration.
-- **Monorepo**: `web/`, `admin/`, `mobile/`, `api/` and `packages/`, managed with npm workspaces.
-- **Web rendering**: Twig for public pages; React for interactions and the logged-in area.
+- **Monorepo**: `web/`, `admin/`, `mobile/`, `api/`, `packages/`, with npm workspaces.
+- **Web rendering**: Twig for public pages. React for interactions and the logged-in area.

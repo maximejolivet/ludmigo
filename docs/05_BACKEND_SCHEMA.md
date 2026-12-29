@@ -1,10 +1,16 @@
 # Schéma du backend
 
+**En bref** : cible de conception du schéma, dérivée du MCD. Aujourd'hui, seuls `User`, `Game` et `RefreshToken` existent. Les autres tables restent à créer.
+
 > **Statut** : ce document décrit la cible de conception issue du MCD. L'implémentation actuelle (`feature/api-init`) ne contient que `User`, `Game` et `RefreshToken`, et les routes `/api/health`, `/api/me` et `/api/auth/register`. Quatre migrations existent (user, game, refresh_token, puis un index sur `game.created_at`) ; les autres tables restent à créer.
 
 Ce schéma est dérivé du MCD (`docs/11_MCD.md`, section 4, et la source `docs/mcd/ludmigo-lancement.mcd`). Une partie du MCD (« partie ») correspond à la rencontre du PRD.
 
-Les noms de tables et de colonnes sont en anglais. Entre parenthèses, l'attribut ou l'entité d'origine du MCD. Les champs marqués **(technique)** ne figurent pas dans le MCD. Les points encore ouverts sont listés en fin de document.
+**Lire** :
+- Noms de tables et de colonnes en anglais.
+- Entre parenthèses : l'attribut ou l'entité d'origine du MCD.
+- **(technique)** : champ absent du MCD.
+- Points ouverts : en fin de document.
 
 ## Entités
 
@@ -46,6 +52,8 @@ Les noms de tables et de colonnes sont en anglais. Entre parenthèses, l'attribu
 Les associations sans attribut deviennent des tables de liaison : `game_game_type` (CLASSER), `player_game_type` (PREFERER), `player_interest` (INTERESSER), `game_session_game` (INCLURE), `venue_game` (DISPOSER), `venue_service_link` (PROPOSER).
 
 ## Changements par rapport au schéma précédent
+
+**En bref** : ce tableau dit ce qui a bougé et pourquoi.
 
 | Avant | Maintenant | Raison |
 | --- | --- | --- |
@@ -336,6 +344,8 @@ Les associations sans attribut deviennent des tables de liaison : `game_game_typ
 
 ## Relations
 
+**En bref** : qui est lié à qui, et par quelle table.
+
 - `User` 1 - 0..1 `Player`, `Professional` et `Administrator` : rôles cumulables (ETRE_*, un à un)
 - `User` 1 - N `GameSession` (organisateur, ORGANISER)
 - `GameSession` N - N `Game` via `game_session_game` (INCLURE)
@@ -371,12 +381,14 @@ Les associations sans attribut deviennent des tables de liaison : `game_game_typ
 
 ## Parcours d'authentification
 
-- **Inscription** : email, mot de passe et pseudo, email de confirmation. Les données du profil joueur (civilité, nom, prénom, date de naissance, ville) sont demandées à l'inscription.
-- **Connexion** : email et mot de passe, émission d'un JWT (durée 1 h) et d'un refresh token (30 jours).
-- **Réinitialisation** : lien à usage unique valable 1 h, envoyé par email.
-- **Session** : refresh token révoqué à la déconnexion et au changement de mot de passe.
+1. **Inscription** : email, mot de passe et pseudo, email de confirmation. Les données du profil joueur (civilité, nom, prénom, date de naissance, ville) sont demandées à l'inscription.
+2. **Connexion** : email et mot de passe, émission d'un JWT (durée 1 h) et d'un refresh token (30 jours).
+3. **Réinitialisation** : lien à usage unique valable 1 h, envoyé par email.
+4. **Session** : refresh token révoqué à la déconnexion et au changement de mot de passe.
 
 ## Règles d'autorisation
+
+**En bref** : qui peut lire, créer, modifier, supprimer chaque entité.
 
 | Entité | Lire | Créer | Modifier | Supprimer |
 | --- | --- | --- | --- | --- |
@@ -433,10 +445,10 @@ Les associations sans attribut deviennent des tables de liaison : `game_game_typ
 
 ## Migrations et données initiales
 
-- Toute modification de schéma passe par une migration Doctrine (`php bin/console make:migration`), relue avant commit.
-- La messagerie (`message`, `message_read`) est créée par une migration du lancement. Les avis, les invitations, les notes entre joueurs, les articles, les pages, les publications d'établissement (`venue_post`), les abonnements push (`push_subscription`) et le journal d'audit sont créés en P1. Le signalement (`report`) et le consentement (`consent`) sont créés au lancement.
-- Données initiales (fixtures) : catalogue de jeux de départ avec ses typologies, types et services d'établissement, 2 lieux de test, un compte administrateur créé hors dépôt.
-- Une migration ne supprime jamais une colonne en une seule étape : d'abord la colonne n'est plus utilisée, puis elle est supprimée dans une migration suivante.
+1. Toute modification de schéma passe par une migration Doctrine (`php bin/console make:migration`), relue avant commit.
+2. La messagerie (`message`, `message_read`) est créée par une migration du lancement. Les avis, les invitations, les notes entre joueurs, les articles, les pages, les publications d'établissement (`venue_post`), les abonnements push (`push_subscription`) et le journal d'audit sont créés en P1. Le signalement (`report`) et le consentement (`consent`) sont créés au lancement.
+3. Données initiales (fixtures) : catalogue de jeux de départ avec ses typologies, types et services d'établissement, 2 lieux de test, un compte administrateur créé hors dépôt.
+4. Une migration ne supprime jamais une colonne en une seule étape : d'abord la colonne n'est plus utilisée, puis elle est supprimée dans une migration suivante.
 
 <br>
 
@@ -448,15 +460,21 @@ Les associations sans attribut deviennent des tables de liaison : `game_game_typ
 
 # Backend schema
 
+**In short**: the design target for the schema, derived from the MCD. Today, only `User`, `Game` and `RefreshToken` exist. The other tables are still to be created.
+
 > **Status**: this document describes the design target derived from the MCD. The current implementation (`feature/api-init`) only contains `User`, `Game` and `RefreshToken`, and the routes `/api/health`, `/api/me` and `/api/auth/register`. Four migrations exist (user, game, refresh_token, then an index on `game.created_at`); the other tables remain to be created.
 
 This schema is derived from the MCD (`docs/11_MCD.md`, section 4, and the source `docs/mcd/ludmigo-lancement.mcd`). The MCD's "partie" (session) corresponds to the PRD's meetup.
 
-Table and column names are in English. In brackets, the attribute or entity of origin in the MCD. Fields marked **(technical)** are not in the MCD. Open points are listed at the end.
+**How to read**:
+- Table and column names are in English.
+- In brackets: the attribute or entity of origin in the MCD.
+- **(technical)**: field not in the MCD.
+- Open points: at the end.
 
 ## Entities
 
-| Entity | Represents | MCD origin | Priorité |
+| Entity | Represents | MCD origin | Priority |
 | --- | --- | --- | --- |
 | `User` | Account; player, professional and administrator roles linked one-to-one | UTILISATEUR | P0 |
 | `Player` | Player, subtype of `User` | JOUEUR | P0 |
@@ -495,9 +513,11 @@ Associations without attributes become link tables: `game_game_type` (CLASSER), 
 
 ## Changes from the previous schema
 
+**In short**: this table says what moved and why.
+
 | Before | Now | Reason |
 | --- | --- | --- |
-| `user` (pseudo, `city` text) | `user` + `player` with `city_id` | HABITER: each player has a city |
+| `user` (nickname, `city` text) | `user` + `player` with `city_id` | HABITER: each player has a city |
 | `category`, `game_category` | `game_type`, `game_game_type` | TYPOLOGIE, a game has one or more |
 | `place` (`type` enum, `is_active`, `owner_id`) | `venue` (`venue_type_id`, optional `manager_id`, `siret`) | ETABLISSEMENT; a venue can exist without an account |
 | `meetup` (single `game_id`, `organizer_id`) | `game_session` with `game_session_game` (0 to N games), `organiser_id` | PARTIE: zero, one or several games |
@@ -784,6 +804,8 @@ Associations without attributes become link tables: `game_game_type` (CLASSER), 
 
 ## Relations
 
+**In short**: who is linked to whom, and through which table.
+
 - `User` 1 - 0..1 `Player`, `Professional` and `Administrator`: roles can be combined (ETRE_*, one-to-one)
 - `User` 1 - N `GameSession` (organiser, ORGANISER)
 - `GameSession` N - N `Game` through `game_session_game` (INCLURE)
@@ -819,12 +841,14 @@ Associations without attributes become link tables: `game_game_type` (CLASSER), 
 
 ## Authentication flows
 
-- **Sign-up**: email, password and nickname, confirmation email. The player profile data (civility, name, first name, date of birth, city) is requested at sign-up.
-- **Sign-in**: email and password, issuing a JWT (1 h) and a refresh token (30 days).
-- **Reset**: single-use link valid for 1 h, sent by email.
-- **Session**: refresh token revoked on sign-out and on password change.
+1. **Sign-up**: email, password and nickname, confirmation email. The player profile data (civility, name, first name, date of birth, city) is requested at sign-up.
+2. **Sign-in**: email and password, issuing a JWT (1 h) and a refresh token (30 days).
+3. **Reset**: single-use link valid for 1 h, sent by email.
+4. **Session**: refresh token revoked on sign-out and on password change.
 
 ## Authorisation rules
+
+**In short**: who can read, create, update and delete each entity.
 
 | Entity | Read | Create | Update | Delete |
 | --- | --- | --- | --- | --- |
@@ -881,7 +905,7 @@ Associations without attributes become link tables: `game_game_type` (CLASSER), 
 
 ## Migrations and initial data
 
-- Every schema change goes through a Doctrine migration (`php bin/console make:migration`), reviewed before commit.
-- Messaging (`message`, `message_read`) is created by a launch migration. Reviews, invitations, player ratings, articles, pages, venue posts (`venue_post`), push subscriptions (`push_subscription`) and the audit log are created in P1. Reports (`report`) and consents (`consent`) are created at launch.
-- Initial data (fixtures): starter game catalogue with its game types, venue types and services, 2 test venues, an administrator account created outside the repository.
-- A migration never drops a column in a single step: first the column is no longer used, then it is dropped in a later migration.
+1. Every schema change goes through a Doctrine migration (`php bin/console make:migration`), reviewed before commit.
+2. Messaging (`message`, `message_read`) is created by a launch migration. Reviews, invitations, player ratings, articles, pages, venue posts (`venue_post`), push subscriptions (`push_subscription`) and the audit log are created in P1. Reports (`report`) and consents (`consent`) are created at launch.
+3. Initial data (fixtures): starter game catalogue with its game types, venue types and services, 2 test venues, an administrator account created outside the repository.
+4. A migration never drops a column in a single step: first the column is no longer used, then it is dropped in a later migration.

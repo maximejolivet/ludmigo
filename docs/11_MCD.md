@@ -1,6 +1,6 @@
 # MCD Ludmigo
 
-Ludmigo se modélise avec 30 entités et 61 associations pour un lancement entièrement gratuit. Le modèle s'appuie sur le cahier des charges (CDC) et le business plan (BP) de mai 2019, complétés par les décisions de Maxime du 22 décembre 2026 et du 26 décembre 2026.
+**En bref** : 30 entités et 61 associations, pour un lancement entièrement gratuit. Base : le cahier des charges (CDC) et le business plan (BP) de mai 2019, plus les décisions de Maxime des 22 et 26 décembre 2026.
 
 ## Décisions prises
 
@@ -51,7 +51,7 @@ Ludmigo se modélise avec 30 entités et 61 associations pour un lancement enti�
 
 ## 1. MCD en syntaxe Mocodo
 
-Le MCD est découpé en douze vues, une par domaine. Une entité déjà décrite n'est rappelée que par son identifiant. Chaque bloc se colle tel quel dans Mocodo, qui écrit les cardinalités `0N` pour 0,n et `11` pour 1,1.
+Douze vues, une par domaine. Une entité déjà vue n'apparaît plus que par son identifiant. Copie chaque bloc tel quel dans Mocodo : `0N` se lit 0,n, `11` se lit 1,1.
 
 ### Joueurs et jeux
 
@@ -315,6 +315,8 @@ ADMINISTRATEUR: id_administrateur
 
 ## Contraintes que le schéma ne montre pas
 
+**En bref** : règles que le schéma ne montre pas. À faire respecter dans le code.
+
 - Une partie a exactement un lieu : soit un établissement (ACCUEILLIR), soit un domicile chez un particulier (LOCALISER). Pour un domicile, l'adresse et la ville sont obligatoires. Au lancement, une partie a lieu dans un établissement ; le domicile est prévu pour plus tard (hors périmètre).
 - Seul un joueur ou un professionnel organise une partie, pas un administrateur.
 - Un professionnel n'organise une partie que dans un établissement qu'il gère.
@@ -339,7 +341,12 @@ ADMINISTRATEUR: id_administrateur
 
 ## 2. Dictionnaire de données
 
-La colonne Source donne la page du CDC ou du BP. « Déduit » signale une donnée absente des documents, mais nécessaire au fonctionnement décrit. « Technique » signale un identifiant. Une date signale une décision de Maxime. « Code existant » signale un champ déjà présent dans l'API.
+Lire la colonne Source :
+- page du CDC ou du BP ;
+- « Déduit » : donnée absente des documents, mais nécessaire au fonctionnement décrit ;
+- « Technique » : identifiant ;
+- date : décision de Maxime ;
+- « Code existant » : champ déjà présent dans l'API.
 
 ### UTILISATEUR
 
@@ -640,7 +647,7 @@ Rattaché à la partie tenue dans l'établissement (FONDER_LIEU).
 
 ## 3. Lecture des associations
 
-Vérifie chaque phrase : si l'une est fausse, la cardinalité l'est aussi.
+Relis chaque phrase. Une phrase fausse veut dire une cardinalité fausse.
 
 | Association | Premier sens | Second sens |
 |:--------|:---------------|:---------------|
@@ -700,7 +707,7 @@ UTILISATEUR peut être joueur, professionnel et administrateur à la fois : chaq
 
 ### MLD
 
-La clé primaire est en gras. Le signe # marque une clé étrangère. Le point d'interrogation marque une clé étrangère facultative.
+Lecture rapide : clé primaire en gras, `#` = clé étrangère, `?` = clé étrangère facultative.
 
 - UTILISATEUR (**id_utilisateur**, email, mot_de_passe)
 - JOUEUR (**id_joueur**, #id_utilisateur, pseudonyme, civilite, nom, prenom, date_naissance, biographie, photo_profil, #id_ville)
@@ -741,9 +748,9 @@ La clé primaire est en gras. Le signe # marque une clé étrangère. Le point d
 
 ### Entités Doctrine
 
-UTILISATEUR devient une classe `User`. `Player`, `Professional` et `Administrator` ne sont pas des sous-classes : ce sont trois entités reliées à `User` par une relation OneToOne optionnelle, pour qu'un compte puisse être joueur et professionnel à la fois. Symfony garde ainsi un seul fournisseur d'utilisateurs. Les relations sont écrites du côté propriétaire, celui qui porte la clé étrangère.
+**En bref** : `User` est la seule classe utilisateur. `Player`, `Professional` et `Administrator` sont trois entités reliées à `User` par un OneToOne facultatif, et non des sous-classes. Un compte peut cumuler plusieurs rôles, et Symfony garde un seul fournisseur d'utilisateurs. Les relations sont écrites côté propriétaire, celui qui porte la clé étrangère.
 
-Ce tableau décrit la cible. Dans `api/src/Entity`, seules `User`, `Game` et `RefreshToken` existent aujourd'hui. `User.city` est une chaîne : elle devra devenir une relation vers `City`, comme le prévoit le MCD.
+Ceci est la cible. Aujourd'hui, `api/src/Entity` ne contient que `User`, `Game` et `RefreshToken`. À faire : `User.city` est une chaîne ; elle doit devenir une relation vers `City`, comme le prévoit le MCD.
 
 | Entité MCD | Classe | Relations |
 |:--------|:-------|:------------------|
@@ -776,7 +783,7 @@ Ce tableau décrit la cible. Dans `api/src/Entity`, seules `User`, `Game` et `Re
 | SIGNALEMENT | Report | ManyToOne User (reporter); ManyToOne Administrator (handledBy, nullable); ManyToOne GameReview, VenueReview, PlayerReview, GameSession or Player (target, all nullable) |
 | PARTICIPER | Participation | ManyToOne Player; ManyToOne GameSession; contrainte d'unicité sur le couple |
 
-Dans le PRD, la messagerie de la rencontre fait partie du lancement : les tables MESSAGE et leur lien avec PARTIE sont à créer au lancement. Les avis sont en P1. Les notifications dans l'application sont décidées en P1, avec la PWA ; en P0, les notifications sont envoyées par email, y compris pour les nouveaux messages.
+**Rappel PRD** : messagerie de rencontre au lancement (tables MESSAGE et lien avec PARTIE). Avis en P1. Notifications dans l'application en P1, avec la PWA. En P0, notifications par email, nouveaux messages compris.
 
 ## 5. Hypothèses et règles à valider
 
@@ -814,7 +821,7 @@ Dans le PRD, la messagerie de la rencontre fait partie du lancement : les tables
 
 # MCD Ludmigo
 
-Ludmigo is modelled with 30 entities and 61 associations for a fully free launch. The model is based on the specifications (CDC) and the business plan (BP) of May 2019, completed by Maxime's decisions of 22 December 2026 and 26 December 2026.
+**In short**: 30 entities and 61 associations, for a fully free launch. Based on the specifications (CDC) and the business plan (BP) of May 2019, plus Maxime's decisions of 22 and 26 December 2026.
 
 ## Decisions taken
 
@@ -865,7 +872,7 @@ Ludmigo is modelled with 30 entities and 61 associations for a fully free launch
 
 ## 1. MCD in Mocodo syntax
 
-The MCD is split into twelve views, one per domain. An entity already described is only referred to by its identifier. Each block is pasted as is into Mocodo, which writes the cardinalities `0N` for 0,n and `11` for 1,1.
+Twelve views, one per domain. An entity already shown appears only by its identifier. Paste each block as is into Mocodo: `0N` reads 0,n, `11` reads 1,1.
 
 ### Players and games
 
@@ -1129,6 +1136,8 @@ ADMINISTRATEUR: id_administrateur
 
 ## Constraints the schema does not show
 
+**In short**: rules the schema does not show. Enforce them in code.
+
 - A session has exactly one place: either a venue (ACCUEILLIR), or a private host's home (LOCALISER). For a home, the address and the city are mandatory. At launch, a session takes place in a venue; the home is planned for later (out of scope).
 - Only a player or a professional organises a session, not an administrator.
 - A professional only organises a session in a venue they manage.
@@ -1153,7 +1162,12 @@ ADMINISTRATEUR: id_administrateur
 
 ## 2. Data dictionary
 
-The Source column gives the page of the CDC or the BP. "Déduit" (derived) marks data missing from the documents but required by the described operation. "Technique" marks an identifier. A date marks a decision by Maxime. "Code existant" (existing code) marks a field already present in the API.
+Read the Source column:
+- page of the CDC or the BP;
+- "Déduit" (derived): data missing from the documents, but required by the described operation;
+- "Technique": an identifier;
+- a date: a decision by Maxime;
+- "Code existant" (existing code): a field already present in the API.
 
 ### UTILISATEUR (USER)
 
@@ -1454,7 +1468,7 @@ Linked to the session held at the venue (FONDER_LIEU).
 
 ## 3. Reading the associations
 
-Check each sentence: if one is false, the cardinality is wrong too.
+Read each sentence. A false sentence means a wrong cardinality.
 
 | Association | First reading | Second reading |
 |:--------|:---------------|:---------------|
@@ -1514,7 +1528,7 @@ UTILISATEUR can be a player, a professional and an administrator at once: each r
 
 ### MLD
 
-The primary key is in bold. The # sign marks a foreign key. The question mark marks an optional foreign key.
+Quick read: primary key in bold, `#` = foreign key, `?` = optional foreign key.
 
 - UTILISATEUR (**id_utilisateur**, email, mot_de_passe)
 - JOUEUR (**id_joueur**, #id_utilisateur, pseudonyme, civilite, nom, prenom, date_naissance, biographie, photo_profil, #id_ville)
@@ -1555,9 +1569,9 @@ The primary key is in bold. The # sign marks a foreign key. The question mark ma
 
 ### Doctrine entities
 
-UTILISATEUR becomes a `User` class. `Player`, `Professional` and `Administrator` are not subclasses: they are three entities linked to `User` by an optional OneToOne relation, so that one account can be both a player and a professional. Symfony thus keeps a single user provider. Relations are written on the owning side, the one that holds the foreign key.
+**In short**: `User` is the only user class. `Player`, `Professional` and `Administrator` are three entities linked to `User` by an optional OneToOne, not subclasses. One account can hold several roles, and Symfony keeps a single user provider. Relations are written on the owning side (the one holding the foreign key).
 
-This table describes the target. In `api/src/Entity`, only `User`, `Game` and `RefreshToken` exist today. `User.city` is a string: it will have to become a relation to `City`, as the MCD foresees.
+This is the target. Today, `api/src/Entity` only holds `User`, `Game` and `RefreshToken`. To do: `User.city` is a string; it must become a relation to `City`, as the MCD foresees.
 
 | MCD entity | Class | Relations |
 |:--------|:-------|:------------------|
@@ -1590,7 +1604,7 @@ This table describes the target. In `api/src/Entity`, only `User`, `Game` and `R
 | SIGNALEMENT | Report | ManyToOne User (reporter); ManyToOne Administrator (handledBy, nullable); ManyToOne GameReview, VenueReview, PlayerReview, GameSession or Player (target, all nullable) |
 | PARTICIPER | Participation | ManyToOne Player; ManyToOne GameSession; uniqueness constraint on the pair |
 
-In the PRD, meetup messaging is part of P0: the MESSAGE tables and their link to SESSION must be created at launch. Reviews are in P1. In-app notifications are decided for P1, with the PWA; in P0, notifications are sent by email, including new messages.
+**PRD reminder**: meetup messaging is P0 (MESSAGE tables and their link to SESSION at launch). Reviews are P1. In-app notifications are P1, with the PWA. In P0, notifications go by email, new messages included.
 
 ## 5. Assumptions and rules to validate
 

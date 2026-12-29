@@ -1,8 +1,10 @@
 # Politique de sécurité
 
+**En bref** : vulnérabilité ? Ne l'ouvrez pas en public. Écrivez par email à l'adresse ci-dessous. Accusé de réception sous 72 h.
+
 ## Versions prises en charge
 
-Seule la dernière version de la branche `develop` et la dernière version de production reçoivent les correctifs de sécurité. Les anciennes versions ne sont plus maintenues.
+Seules la dernière version de `develop` et la dernière version de production reçoivent les correctifs. Les anciennes versions ne sont plus maintenues.
 
 | Version | Prise en charge |
 | --- | --- |
@@ -12,47 +14,48 @@ Seule la dernière version de la branche `develop` et la dernière version de pr
 
 ## Signaler une vulnérabilité
 
-**N'ouvrez pas de ticket public, de Pull Request ni de discussion pour un problème de sécurité.**
+**Ne créez pas de ticket public, de Pull Request ni de discussion pour un problème de sécurité.**
 
-Signalez-le de façon privée, par email : [maximejolivet.pro@gmail.com](mailto:maximejolivet.pro@gmail.com).
+1. Écrivez par email, en privé : [maximejolivet.pro@gmail.com](mailto:maximejolivet.pro@gmail.com).
+2. Incluez les éléments ci-dessous.
 
-Merci d'inclure :
+Contenu du message :
 
-- une description du problème et de son impact potentiel ;
+- la description du problème et son impact potentiel ;
 - les étapes pour le reproduire (URL, requête, écran ou chemin dans le code) ;
-- la version ou le commit concerné, si vous les connaissez ;
-- une preuve de concept, limitée au minimum nécessaire pour démontrer le problème.
+- la version ou le commit concerné, si vous le connaissez ;
+- une preuve de concept, limitée au minimum nécessaire.
 
 ## Délais
 
-- **Accusé de réception** : dans les 72 heures suivant votre signalement.
-- **Qualification** : une première évaluation (gravité, périmètre, étapes suivantes) dans les 7 jours.
-- **Correctif et publication** : nous corrigeons en priorité les problèmes confirmés et nous convenons avec vous de la date de publication. Nous citons les personnes qui le souhaitent.
+- **Accusé de réception** : sous 72 h.
+- **Qualification** (gravité, périmètre, étapes suivantes) : sous 7 jours.
+- **Correctif et publication** : les problèmes confirmés passent en priorité. La date de publication se convient avec vous. Nous citons les personnes qui le souhaitent.
 
 ## Périmètre
 
-Dans le périmètre :
+**Dans le périmètre** :
 
-- l'API (`api/`), y compris l'authentification, les autorisations et le traitement des données personnelles ;
+- l'API (`api/`), y compris authentification, autorisations et données personnelles ;
 - l'application web (`web/`), le back office (`admin/`) et l'application mobile (`mobile/`) ;
-- la configuration de déploiement de ce dépôt (`docker/`, `k8s/`, `docker-compose.yml`).
+- la configuration de déploiement du dépôt (`docker/`, `k8s/`, `docker-compose.yml`).
 
-Hors périmètre :
+**Hors périmètre** :
 
-- les tests de déni de service et de charge contre la production ;
-- l'ingénierie sociale auprès du personnel ou des utilisateurs ;
-- les problèmes qui nécessitent un accès physique à un appareil déverrouillé ;
-- les rapports fondés uniquement sur la sortie d'un scanner automatique, sans impact démontré.
+- tests de déni de service et de charge contre la production ;
+- ingénierie sociale auprès du personnel ou des utilisateurs ;
+- problèmes qui exigent un accès physique à un appareil déverrouillé ;
+- rapports fondés seulement sur la sortie d'un scanner automatique, sans impact démontré.
 
 ## Règles pour les chercheurs
 
-- Ne testez qu'avec vos propres comptes et données. N'accédez pas, ne modifiez pas et ne supprimez pas les données d'autres utilisateurs.
-- Arrêtez dès que le problème est démontré, et ne conservez pas de copie des données personnelles.
-- Ne divulguez pas publiquement le problème avant que nous ayons confirmé un correctif ou convenu d'une date.
+- Testez seulement avec vos propres comptes et données. N'accédez pas, ne modifiez pas, ne supprimez pas les données d'autres utilisateurs.
+- Arrêtez dès que le problème est démontré. Ne gardez aucune copie de données personnelles.
+- Ne divulguez pas le problème publiquement avant un correctif confirmé ou une date convenue.
 
 ## Secrets
 
-Les identifiants, clés d'API et mots de passe ne doivent jamais être committés. Si vous en trouvez dans le dépôt ou son historique, signalez-le immédiatement par email, comme indiqué ci-dessus. Considérez-le comme compromis et ne l'utilisez pas.
+Identifiants, clés d'API et mots de passe ne doivent jamais être committés. Vous en trouvez dans le dépôt ou son historique ? Signalez-le tout de suite par email, comme ci-dessus. Considérez-le comme compromis, et ne l'utilisez pas.
 
 <br>
 
@@ -64,9 +67,11 @@ Les identifiants, clés d'API et mots de passe ne doivent jamais être committé
 
 # Security Policy
 
+**In short**: found a vulnerability? Do not open it publicly. Email the address below. Acknowledgement within 72 hours.
+
 ## Supported versions
 
-Only the latest version on the `develop` branch and the latest production release receive security fixes. Older versions are not maintained.
+Only the latest `develop` and the latest production release get security fixes. Older versions are not maintained.
 
 | Version | Supported |
 | --- | --- |
@@ -78,20 +83,21 @@ Only the latest version on the `develop` branch and the latest production releas
 
 **Do not open a public issue, pull request or discussion for a security problem.**
 
-Report it privately by email: [maximejolivet.pro@gmail.com](mailto:maximejolivet.pro@gmail.com).
+1. Email privately: [maximejolivet.pro@gmail.com](mailto:maximejolivet.pro@gmail.com).
+2. Include the items below.
 
-Please include:
+What to include:
 
 - a description of the problem and its potential impact;
-- the steps to reproduce it (URL, request, screen, or code path);
+- steps to reproduce it (URL, request, screen, or code path);
 - the affected version or commit, if known;
-- any proof of concept, kept to the minimum needed to demonstrate the issue.
+- any proof of concept, kept to the minimum needed.
 
 ## What to expect
 
-- **Acknowledgement**: within 72 hours of your report.
-- **Triage**: a first assessment (severity, scope, next steps) within 7 days.
-- **Fix and disclosure**: we fix confirmed issues as a priority and coordinate the publication date with you. We credit reporters who wish to be named.
+- **Acknowledgement**: within 72 hours.
+- **Triage** (severity, scope, next steps): within 7 days.
+- **Fix and disclosure**: confirmed issues come first. We agree the publication date with you. We credit reporters who wish to be named.
 
 ## Scope
 
@@ -103,17 +109,17 @@ In scope:
 
 Out of scope:
 
-- denial-of-service tests and load tests against production;
+- denial-of-service and load tests against production;
 - social engineering of staff or users;
-- findings that require physical access to an unlocked device;
-- reports based only on automated scanner output without a demonstrated impact.
+- findings that need physical access to an unlocked device;
+- reports based only on automated scanner output, with no demonstrated impact.
 
 ## Rules for researchers
 
-- Only test against your own accounts and data. Do not access, modify or delete other users' data.
-- Stop as soon as you have demonstrated the issue, and do not keep copies of personal data.
-- Do not disclose the issue publicly until we have confirmed a fix or agreed on a date.
+- Test only with your own accounts and data. Do not access, modify or delete other users' data.
+- Stop as soon as the issue is demonstrated. Keep no copy of personal data.
+- Do not disclose the issue publicly before a confirmed fix or an agreed date.
 
 ## Secrets
 
-Credentials, API keys and passwords must never be committed. If you find one in the repository or its history, report it immediately by email, as described above. Treat it as compromised and do not use it.
+Credentials, API keys and passwords must never be committed. Found one in the repository or its history? Report it right away by email, as above. Treat it as compromised, and do not use it.
