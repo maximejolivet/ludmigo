@@ -9,6 +9,9 @@ parameters:
     # Human-readable docs (/api/docs, .html, .jsonopenapi: Swagger page and OpenAPI): forbidden to everyone, admins included,
     # except in dev and test. The back office only needs /api, /api/docs.jsonld and the contexts (app.docs_access).
     app.docs_ui_access: ROLE_NOBODY
+    # Adresse du front (lien de réinitialisation) et expéditeur des emails / Front URL (reset link) and email sender
+    app.web_url: '%env(WEB_URL)%'
+    app.mail_from: '%env(MAIL_FROM)%'
 
 when@dev:
     parameters:

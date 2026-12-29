@@ -29,5 +29,14 @@
         <server name="JWT_PASSPHRASE" value="test-passphrase" force="true" />
         <server name="KERNEL_CLASS" value="App\Kernel" />
         <server name="SYMFONY_DEPRECATIONS_HELPER" value="max[self]=0" />
+
+        <!-- ###+ symfony/mailer ### -->
+        <env name="MAILER_DSN" value="null://null"/>
+        <!-- ###- symfony/mailer ### -->
+
+        <!-- ###+ symfony/resend-mailer ### -->
+        <!-- MAILER_DSN=resend+api://API_KEY@default -->
+        <!-- MAILER_DSN=resend+smtp://resend:API_KEY@default -->
+        <!-- ###- symfony/resend-mailer ### -->
     </php>
 </phpunit>
