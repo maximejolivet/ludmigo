@@ -1,5 +1,7 @@
 # Backlog planning
 
+**En bref** : 62 stories planifiées, 119 points, 9 lots. Par où commencer : le lot 1 (8 stories, 15 points), dans l'ordre du tableau.
+
 Instantané du 2026-12-29, généré à partir de `docs/08_EPICS.md` (81 stories). Les étapes suivent `docs/09_IMPLEMENTATION_PLAN.md`. À régénérer si les épiques changent.
 
 ## Estimations et ordre de réalisation
@@ -160,6 +162,8 @@ Total : 62 stories planifiées, 119 points, en 9 lots.
 
 # Backlog planning
 
+**In short**: 62 planned stories, 119 points, 9 batches. Where to start: batch 1 (8 stories, 15 points), in table order.
+
 Snapshot of 2026-12-29, generated from `docs/08_EPICS.md` (81 stories). Steps follow `docs/09_IMPLEMENTATION_PLAN.md`. Regenerate if the epics change.
 
 ## Estimates and order of work
@@ -187,10 +191,10 @@ Total: 62 planned stories, 119 points, in 9 batches.
 | 1: project setup | 1 | 1 | 0 | 0 | 0 |
 | 2: data and authentication | 4 | 2 | 2 | 0 | 0 |
 | 3: main user flow | 14 | 14 | 0 | 0 | 0 |
-| 4: launch additions, then P1 | 39 | 11 | 23 | 0 | 0 |
+| 4: launch additions, then P1 | 34 | 11 | 23 | 0 | 0 |
 | 5: quality | 9 | 5 | 4 | 0 | 0 |
 | Decisions to take: P2 stories added from the benchmark | 5 | 0 | 0 | 5 | 0 |
-| Out of scope | 9 | 0 | 0 | 4 | 0 |
+| Out of scope | 14 | 0 | 0 | 4 | 10 |
 
 ## Step 1: project setup
 
@@ -243,8 +247,6 @@ Total: 62 planned stories, 119 points, in 9 batches.
 | E5-S1 | E5 Reviews and ratings | As a player, I want to rate and comment on a game or a venue after taking part in a game, so that I help others choose. | P1 | 4 | M | 4 |
 | E5-S2 | E5 Reviews and ratings | As a player, I want to read the reviews on a game's or venue's page, so that I can judge them before joining a meetup. | P1 | 4 | S | 4 |
 | E5-S3 | E5 Reviews and ratings | As a player, I want to rate the other participants of a meetup I took part in, so that I help others choose whom to invite. | P1 | 4 | M | 4 |
-| E6-S1 | E6 Personal collection | As a player, I want to mark games as owned or wanted, so that I organise my games. | Out of scope | 4 | — | — |
-| E6-S2 | E6 Personal collection | As a player, I want to see the games owned by the people in my meetups, so that I can suggest a game. | Out of scope | 4 | — | — |
 | E7-S1 | E7 Notifications | As a player, I want to be warned when I join or leave a meetup, or when it is cancelled, so that I miss nothing. | P0 | 4 | M | 4 |
 | E7-S2 | E7 Notifications | As a player, I want a reminder before a meetup, so that I do not forget it. | P0 | 4 | M | 4 |
 | E8-S2 | E8 Installable web app | As a player, I want to install the site on my phone and receive in-app and web notifications, so that I can access the platform on the move without downloading an app. | P1 | 4 | L | 4 |
@@ -259,9 +261,6 @@ Total: 62 planned stories, 119 points, in 9 batches.
 | E11-S1 | E11 Content and news | As an administrator, I want to publish news and blog articles with text, photos, videos and infographics, so that the blog attracts players. | P1 | 4 | M | 7 |
 | E11-S2 | E11 Content and news | As a visitor, I want to read the blog without signing up, so that I discover Ludmigo. | P1 | 4 | S | 7 |
 | E11-S3 | E11 Content and news | As an administrator, I want to manage the editorial pages (about, practical information), so that the team can update them without a developer. | P1 | 4 | M | 7 |
-| E12-S1 | E12 Gamification | As a player, I want weekly tasks (organise a meetup, write an article, review a venue) that earn points, so that I stay active on the platform. | Out of scope | 4 | — | — |
-| E12-S2 | E12 Gamification | As a player, I want to see my points and my progress, so that I know what I can earn. | Out of scope | 4 | — | — |
-| E12-S3 | E12 Gamification | As a player, I want to earn rewards offered by partners (a discount at a venue, a voucher, a free game), so that my activity brings me benefits (funding to be defined). | Out of scope | 4 | — | — |
 | E13-S1 | E13 Group coordination and meetup messaging | As a validated participant, I want a group conversation for each meetup, so that I can coordinate with the other players. | P0 | 4 | L | 7 |
 | E13-S2 | E13 Group coordination and meetup messaging | As a player, I want to be warned when someone writes in my meetup's conversation, so that I do not miss a change. | P0 | 4 | M | 7 |
 | E13-S3 | E13 Group coordination and meetup messaging | As a validated participant, I want a link to the meetup's external group (WhatsApp, Discord) and a calendar export, so that I can coordinate and not forget the date. | P1 | 4 | M | 7 |
@@ -299,9 +298,14 @@ Total: 62 planned stories, 119 points, in 9 batches.
 | ID | Epic | Story | Priority | Original step | Size | Batch |
 | --- | --- | --- | --- | --- | --- | --- |
 | E2-S4 | E2 Game catalogue | As a player, I want to read an explanation of the rules on a game's page, so that I can learn a game without buying it. | Out of scope | - | — | — |
+| E6-S1 | E6 Personal collection | As a player, I want to mark games as owned or wanted, so that I organise my games. | Out of scope | 4 | — | — |
+| E6-S2 | E6 Personal collection | As a player, I want to see the games owned by the people in my meetups, so that I can suggest a game. | Out of scope | 4 | — | — |
 | E7-S3 | E7 Notifications | As a player, I want to be warned of new meetups near me, so that I can join them quickly. | Out of scope | - | — | — |
 | E8-S1 | E8 Installable web app | As a player, I want the main flows (find and join a meetup, profile) on iOS and Android (native app), so that I can access the platform on the move. | Out of scope | - | — | — |
 | E9-S8 | E9 Professional area | As a venue manager, I want to see statistics on my venue's visibility, so that I can measure the effect of my presence on the platform. | Out of scope | - | — | — |
+| E12-S1 | E12 Gamification | As a player, I want weekly tasks (organise a meetup, write an article, review a venue) that earn points, so that I stay active on the platform. | Out of scope | 4 | — | — |
+| E12-S2 | E12 Gamification | As a player, I want to see my points and my progress, so that I know what I can earn. | Out of scope | 4 | — | — |
+| E12-S3 | E12 Gamification | As a player, I want to earn rewards offered by partners (a discount at a venue, a voucher, a free game), so that my activity brings me benefits (funding to be defined). | Out of scope | 4 | — | — |
 | E14-S2 | E14 Contact form | As a visitor, I want a full form with fields adapted to the subject, so that my request reaches the right person. | Out of scope | - | — | — |
 | E17-S1 | E17 Evolutions | As a venue manager, I want to subscribe to a professional plan with online payment, with an annual option, so that I unlock more features. | P2 | - | — | — |
 | E17-S2 | E17 Evolutions | As a player, I want to buy a gift card for games from a partner board game shop, so that I can give a game or choose one myself. | P2 | - | — | — |
