@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
+use App\Validator\StrongPassword;
 use Symfony\Component\Validator\Constraints as Assert;
 
 // Données d'inscription (voir docs/05_BACKEND_SCHEMA.md, « Validation des données »)
@@ -18,10 +19,7 @@ final class RegisterRequest
 
         // 12 caractères minimum, avec au moins une lettre et un chiffre
         // 12 characters minimum, with at least one letter and one digit
-        #[Assert\NotBlank]
-        #[Assert\Length(min: 12, max: 4096)]
-        #[Assert\Regex(pattern: '/\p{L}/u', message: 'The password must contain at least one letter.')]
-        #[Assert\Regex(pattern: '/\d/', message: 'The password must contain at least one digit.')]
+        #[StrongPassword]
         public readonly string $password = '',
         #[Assert\NotBlank]
         #[Assert\Length(min: 3, max: 40)]

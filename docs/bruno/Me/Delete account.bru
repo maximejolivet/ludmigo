@@ -1,0 +1,32 @@
+meta {
+  name: Delete account
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "password": "{{password}}"
+  }
+}
+
+tests {
+  test("account anonymised", function () {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Supprime le compte : anonymisation (email, pseudo et ville effacés, mot de passe impossible à retrouver). Les preuves de consentement sont conservées. Toutes les sessions sont révoquées. Demande le mot de passe. À ne lancer qu'avec un compte de test.
+  Deletes the account: anonymisation (email, pseudo and city erased, password unrecoverable). Consent proofs are kept. All sessions are revoked. Asks for the password. Only run it with a test account.
+}

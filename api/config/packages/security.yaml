@@ -56,7 +56,7 @@ security:
     # Seul le premier accès correspondant s'applique. Tout est privé sauf ce qui est listé ici.
     # Only the first matching rule is applied. Everything is private except what is listed here.
     access_control:
-        - { path: ^/api/(health|auth/(register|login|refresh|logout))$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/(health|auth/(register|login|refresh|logout|password/(request|reset)))$, roles: PUBLIC_ACCESS }
         - { path: ^/api/?$, roles: '%app.docs_access%' }
         # Page Swagger et formats OpenAPI : voir app.docs_ui_access (interdits en production, même aux admins)
         # Swagger page and OpenAPI formats: see app.docs_ui_access (forbidden in production, admins included)
