@@ -18,11 +18,30 @@ spec:
       labels:
         app: web
     spec:
+      # Aucun appel à l'API Kubernetes : pas de jeton de compte de service
+      # No call to the Kubernetes API: no service account token
+      automountServiceAccountToken: false
+      # Sans root (utilisateur nginx, uid 101 dans l'image nginx-unprivileged)
+      # Non-root (nginx user, uid 101 in the nginx-unprivileged image)
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: web
           # Remplacer par l'image publiée par la CI, avec un tag de version
           # Replace with the image published by CI, with a version tag
           image: ghcr.io/ORG/ludmigo-web:0.1.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Lecture seule : nginx n'écrit que dans /tmp / Read-only: nginx only writes to /tmp
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           ports:
             - name: http
               containerPort: 8080
@@ -38,6 +57,9 @@ spec:
               memory: 32Mi
             limits:
               memory: 128Mi
+      volumes:
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service

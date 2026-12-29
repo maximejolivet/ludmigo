@@ -8,7 +8,7 @@
 
 - **Joueurs de 18 à 34 ans** (cible principale) : veulent trouver des partenaires de jeu, découvrir des jeux et de nouveaux lieux, et rencontrer des personnes autour des jeux de société. Utilisation gratuite.
 - **Lieux de jeu** : bars et cafés avec une offre de jeux, bars à jeux, ludothèques, associations et boutiques spécialisées. Ils présentent leur lieu, publient leurs événements et leurs publications, et gèrent leurs jeux. L'inscription est gratuite au lancement.
-- **Partenaires** (éditeurs, boutiques spécialisées) : recherchent de la visibilité. Ils ne sont pas utilisateurs de la plateforme en V1 ; les partenariats viendront plus tard.
+- **Partenaires** (éditeurs, boutiques spécialisées) : recherchent de la visibilité. Ils ne sont pas utilisateurs de la plateforme au lancement ; les partenariats viendront plus tard.
 - Les journalistes et les investisseurs sont des audiences de communication, pas des utilisateurs de la plateforme.
 
 **Personas** (synthèse de l'étude de marché) :
@@ -19,8 +19,8 @@
 
 **Rôles retenus** :
 
-- Un **organisateur** est tout joueur inscrit qui crée une rencontre.
-- Un **lieu** est un compte professionnel (`ROLE_PLACE`).
+- Un **organisateur** est un joueur inscrit ou un professionnel qui crée une rencontre. Un professionnel n'organise que dans un lieu qu'il gère.
+- Un **lieu** est un compte professionnel (`ROLE_PLACE`). Un professionnel peut gérer plusieurs lieux. Un lieu peut exister sans compte : l'équipe Ludmigo crée alors sa fiche. Elle est rattachée à un compte professionnel après validation du SIRET.
 
 ## Problème et solution actuelle
 
@@ -41,33 +41,32 @@
 - **Objectif** : permettre à un joueur de trouver et rejoindre une rencontre autour d'un jeu, dans un lieu dédié ou un bar partenaire, et permettre aux lieux d'atteindre une audience qualifiée.
 - **Première année** :
   - 3 000 à 5 000 inscriptions de joueurs.
-  - Inscriptions de lieux. La cible de 540 clients payants concerne la phase d'abonnement (version 2), pas l'inscription gratuite de la version 1.
-  - 4 000 à 6 000 fans sur la page Facebook (indicateur de communication).
+  - Inscriptions de lieux. La cible de 540 clients payants concerne la phase d'abonnement (P2), pas l'inscription gratuite du lancement (P0).
 - **Indicateurs produit** (cibles de départ, à réviser après trois mois) :
   - 30 rencontres rejointes par semaine.
   - 40 % des joueurs rejoignent une deuxième rencontre.
   - 10 lieux actifs sur la plateforme.
 
-## Versions
+## Priorités
 
-Le produit se construit par versions. Chaque version est utilisable seule et prépare la suivante : la version 1 permet de trouver et rejoindre une rencontre, la version 1.1 enrichit l'expérience, la version 2 ajoute les revenus. « Hors V1 » veut dire que la fonctionnalité n'est pas planifiée pour l'instant.
+Le produit se construit par priorités. Chaque palier est utilisable seul et prépare le suivant : le P0 permet de trouver et rejoindre une rencontre, le P1 enrichit l'expérience, le P2 ajoute les revenus. « Hors périmètre » veut dire que la fonctionnalité n'est pas planifiée pour l'instant.
 
-| Version | Contenu | Priorité |
-| --- | --- | --- |
-| **Version 1 (lancement)** | Compte, onboarding, profil, jeux favoris, export et suppression du compte, catalogue de jeux, carte et lieux publics, rencontres, soirées récurrentes des bars partenaires, notifications par email, profil de lieu minimal, outil d'administration minimal, signalement et modération minimale, qualité et conformité | P0 |
-| **Version 1.1 (juste après)** | Avis et notes, espace professionnel complet, blog et pages éditoriales, contact simple, lien vers la boutique, application web installable (PWA), lien de groupe externe et export calendrier, badge « débutants bienvenus », connexion Google ou Facebook, recherche par mots-clés, mode hors ligne, back office avec journal, analyse d'audience et SEO | P1 |
-| **Version 2 (évolutions)** | Abonnements professionnels avec paiement en ligne (Stripe), chèque cadeau, tarification selon la capacité et la ville du lieu | Hors V1 |
-| **Plus tard** | Application mobile native, gamification, messagerie de groupe intégrée, collection personnelle, rencontres chez un particulier, statistiques du lieu, explications des règles, formulaire de contact complet, notifications de rencontres à proximité | Hors V1 |
+| Priorité | Contenu |
+| --- | --- |
+| **P0, lancement** | Compte, onboarding, profil, jeux favoris, export et suppression du compte, catalogue de jeux, carte et lieux publics, rencontres, conversation de groupe par rencontre, messagerie privée entre l'organisateur et le lieu, soirées récurrentes des bars partenaires, notifications par email et des nouveaux messages, outil d'administration minimal, signalement et modération minimale, qualité et conformité |
+| **P1, juste après le lancement** | Avis et notes, invitations à une rencontre, profil de lieu minimal, espace professionnel complet, blog et pages éditoriales, contact simple, lien vers la boutique, application web installable (PWA), lien de groupe externe et export calendrier, badge « débutants bienvenus », newsletter et email de bienvenue, notifications dans l'application avec la PWA, recherche par mots-clés, mode hors ligne, back office avec journal, analyse d'audience et SEO |
+| **P2, évolutions** | Abonnements professionnels avec paiement en ligne (Stripe), levée de la limite de publications, chèque cadeau, tarification selon la capacité et la ville du lieu |
+| **Hors périmètre** | Application mobile native, gamification, collection personnelle, rencontres chez un particulier (le modèle les prévoit déjà), statistiques du lieu, explications des règles, formulaire de contact complet, notifications de rencontres à proximité |
 
 ## Périmètre de lancement
 
-Le lancement couvre le P0, qui inclut les notifications par email, un profil de lieu minimal, la saisie du catalogue, des lieux et des soirées, et la modération minimale. Le reste du P1 suit juste après. Pour éviter un démarrage à vide, 5 à 10 bars partenaires proposent des soirées récurrentes dès le premier jour : un événement de lieu se rejoint comme une rencontre. La V1 ne couvre que des lieux publics.
+Le lancement couvre le P0, qui inclut les notifications par email, la saisie du catalogue, des lieux et des soirées, et la modération minimale. Le reste du P1 suit juste après. Pour éviter un démarrage à vide, 5 à 10 bars partenaires proposent des soirées récurrentes dès le premier jour : un événement de lieu se rejoint comme une rencontre. Le lancement ne couvre que des lieux publics.
 
 ## Fonctionnalités principales
 
-Ce tableau liste les fonctionnalités de la version 1 et de la version 1.1.
+Ce tableau liste les fonctionnalités P0 et P1.
 
-- **Priorité** : P0 = version 1, nécessaire au lancement ; P1 = version 1.1, juste après le lancement.
+- **Priorité** : P0 = nécessaire au lancement ; P1 = juste après le lancement.
 - **Étape** : l'étape du plan d'implémentation où la fonctionnalité est construite : 1 = mise en place, 2 = données et authentification, 3 = parcours principal, 4 = compléments, 5 = qualité, 6 = mise en ligne. Deux numéros (« 2, 4 ») veulent dire que la fonctionnalité se construit en deux temps.
 - **Epics** : l'epic qui contient les user stories de la fonctionnalité.
 
@@ -80,45 +79,53 @@ Ce tableau liste les fonctionnalités de la version 1 et de la version 1.1.
 | Jeux favoris (choisir et gérer ses jeux préférés, 10 au maximum) | Retrouver les jeux que l'on aime | P0 | 4 | E2 |
 | Carte d'exploration et lieux publics (carte, filtres par catégorie et ville, fiche d'un lieu) | Trouver où jouer près de chez soi | P0 | 3 | E3 |
 | Rencontres (chercher, créer, rejoindre, quitter, annuler, l'organisateur valide les participants) | Trouver des partenaires de jeu | P0 | 3 | E4 |
-| Soirées récurrentes des bars partenaires (événement de lieu rejoignable comme une rencontre) | Toujours trouver une table dès le lancement | P0 | 4 | E3, E9 |
+| Soirées récurrentes des bars partenaires (événement de lieu rejoignable comme une rencontre ; côté joueur uniquement, la programmation par le lieu est en P1, E9-S9) | Toujours trouver une table dès le lancement | P0 | 4 | E3, E9 |
 | Notifications par email (rencontre rejointe, quittée, annulée, rappel 24 h avant) | Ne rien manquer | P0 | 4 | E7 |
-| Profil de lieu minimal (compte professionnel gratuit, fiche, horaires, jeux, événements) | Gagner en visibilité | P0 | 2, 4 | E9 |
+| Profil de lieu minimal (compte professionnel gratuit, fiche, horaires, jeux, événements ; fiche créée par l'équipe pour un lieu sans compte, rattachée à un compte après validation du SIRET) | Gagner en visibilité | P1 | 2, 4 | E9 |
 | Outil d'administration minimal (saisie du catalogue, des lieux et des soirées) | Lancer sans attendre le back office complet | P0 | 4 | E15 |
 | Signalement et modération minimale (bouton « Signaler », traitement sous 48 h) | Garder la plateforme sûre | P0 | 4 | E15 |
-| Qualité et conformité (accessibilité, responsive, erreurs claires, sécurité, hébergement en France) | Utiliser la plateforme sereinement | P0 | 1, 5 | E10 |
-| Avis et notes (après avoir participé à un jeu) | Aider les autres à choisir | P1 | 4 | E5 |
-| Espace professionnel complet (publications, avis, rencontres du lieu) | Gérer la présence du lieu | P1 | 4 | E9 |
+| Qualité et conformité (accessibilité, responsive, erreurs claires, sécurité, hébergement en France) | Utiliser la plateforme sereinement | P0 | 1, 2, 5 | E10 |
+| Avis et notes sur les jeux, les lieux et les joueurs (après une rencontre à laquelle on a participé) | Aider les autres à choisir | P1 | 4 | E5 |
+| Espace professionnel complet (publications, avis, rencontres du lieu ; quatre publications par mois et par lieu) | Gérer la présence du lieu | P1 | 4 | E9 |
+| Invitations à une rencontre (joueur inscrit, ou adresse email pour une personne sans compte) | Compléter sa table avec ses proches | P1 | 4 | E4 |
 | Actualités, blog et pages éditoriales | Rester informé, être trouvé sur les moteurs de recherche | P1 | 4 | E11 |
 | Formulaire de contact simple (choix du sujet) | Contacter Ludmigo | P1 | 4 | E14 |
 | Lien vers la boutique depuis la fiche d'un jeu (affiliation boutique de jeux de société) | Acheter un jeu après l'avoir découvert | P1 | 4 | E2 |
 | Application web installable (PWA) avec notifications web | Accéder à la plateforme en déplacement, sans télécharger d'application | P1 | 4 | E8 |
-| Lien vers un groupe externe (WhatsApp, Discord) et export calendrier pour chaque rencontre | Se coordonner sans messagerie à construire | P1 | 4 | E13 |
+| Lien vers un groupe externe (WhatsApp, Discord) et export calendrier pour chaque rencontre |  | P1 | 4 | E13 |
+| Conversation de groupe par rencontre, avec notification des nouveaux messages | Se coordonner dans l'application | P0 | 4 | E13 |
+| Messagerie privée entre l'organisateur et le lieu de la rencontre | Échanger avec le lieu dans l'application | P0 | 4 | E13 |
 | Badge « débutants bienvenus » sur une rencontre ou un jeu | Oser venir sans connaître les règles | P1 | 4 | E4 |
-| Connexion avec Google ou Facebook, newsletter et email de bienvenue | S'inscrire sans nouveau mot de passe, rester informé | P1 | 4 | E1 |
-| Recherche par mots-clés sur la carte, jeu proposé par l'organisateur | Trouver vite, ne pas être limité par le catalogue | P1 | 4 | E3, E4 |
+| Newsletter et email de bienvenue | Rester informé | P1 | 4 | E1 |
+| Recherche par mots-clés sur la carte ; jeu suggéré par un joueur, visible après validation | Trouver vite, ne pas être limité par le catalogue | P1 | 4 | E3, E4 |
 | Données en cache et bannière réseau hors ligne | Continuer à consulter sans réseau | P1 | 5 | E10 |
 | Back office : comptes avec droits et journal (actions de l'administration, toutes les suppressions) | Contrôle et traçabilité | P1 | 2, 5 | E15 |
 | Analyse d'audience (Matomo ou Plausible, Search Console) et SEO technique | Mesurer le trafic, être trouvé | P1 | 5 | E16 |
 
-## Évolutions (hors V1)
+## Évolutions (P2)
 
-Ces fonctionnalités sont prévues, mais elles ne font pas partie de la version 1. Leur conception se fera à une étape ultérieure, et les prix des abonnements ne sont pas encore fixés.
+Ces fonctionnalités sont prévues, mais elles ne font pas partie du lancement. Leur conception se fera à une étape ultérieure, et les prix des abonnements ne sont pas encore fixés.
 
-- **Abonnements professionnels avec paiement en ligne** : deux niveaux, avec une option annuelle possible. Les niveaux incluent le dashboard, le nombre d'événements et de publications, et le chèque cadeau. L'inscription du lieu reste gratuite en V1.
+- **Abonnements professionnels avec paiement en ligne** : deux niveaux, avec une option annuelle possible. Les niveaux incluent le dashboard, la levée de la limite de publications (quatre par mois avec l'espace professionnel complet en P1 ; les événements restent illimités) et le chèque cadeau. L'inscription du lieu reste gratuite au lancement.
 - **Chèque cadeau** pour acheter des jeux dans une boutique de jeux de société partenaire, lié à un abonnement.
 - **Tarification des abonnements** selon la capacité d'accueil et la ville du lieu.
 - **Partenariats avec des éditeurs indépendants** et **dropshipping**, comme pistes de revenus futures.
+- **Carte des joueurs** : afficher sur la carte les joueurs qui ont choisi de se rendre visibles (pseudonyme et ville), avec un bouton « Me rendre visible ». Priorité à décider ; la visibilité doit être validée au regard du RGPD avant toute mise en ligne.
+- **Suggestion de lieu ou d'évènement** : un joueur connecté propose un lieu ou un évènement, validé par l'équipe avant publication. Priorité à décider.
+- **Suggestion de correction** : un joueur signale une erreur sur la fiche d'un lieu. Priorité à décider.
+- **Filtres de date des évènements** : aujourd'hui, 7 jours, ce mois-ci, tout à venir. Priorité à décider.
+- **Revendication d'un lieu** : le gérant d'un lieu existant revendique sa fiche, en complément du rattachement par l'équipe après validation du SIRET. Priorité à décider.
+- **Vocabulaire** : « tablée » est un synonyme de « rencontre », qui reste le terme retenu.
 
-## Hors périmètre pour la version 1
+## Hors périmètre
 
-- Paiement en ligne et abonnements, chèque cadeau (voir Évolutions).
 - Rencontres payantes ou billetterie.
-- Rencontres chez un particulier (V1 limitée aux lieux publics).
+- Rencontres chez un particulier (lancement limité aux lieux publics ; le modèle de données les prévoit pour plus tard).
 - Gamification et récompenses des partenaires.
-- Messagerie de groupe intégrée (remplacée par un lien externe) et messagerie privée entre deux utilisateurs.
+- Messagerie privée entre deux utilisateurs. La conversation de groupe et la messagerie organisateur-lieu font partie du P0.
 - Application mobile native (la PWA couvre le besoin au départ).
 - Collection personnelle.
-- Reportés après la V1 : explications des règles sur la fiche d'un jeu, notifications de nouvelles rencontres à proximité, statistiques du lieu, formulaire de contact complet.
+- Non planifiés (hors périmètre) : explications des règles sur la fiche d'un jeu, notifications de nouvelles rencontres à proximité, statistiques du lieu, formulaire de contact complet.
 - Système de réservation de tables avec gestion de stock.
 - Internationalisation : l'interface est en français uniquement, et le projet ne couvre que la France pour l'instant.
 
@@ -126,22 +133,26 @@ Ces fonctionnalités sont prévues, mais elles ne font pas partie de la version 
 
 - Plateforme web **responsive**, de 360×640 à 1920×1080 pixels.
 - **Accessibilité** : contraste suffisant, hiérarchie des titres cohérente, intitulés de liens explicites, attributs `role`, `alt` et `title`.
-- **Données personnelles** : RGPD (export et suppression du compte), hébergement en France chez OVH (prévu).
+- **Données personnelles** : RGPD (export et suppression du compte), hébergement en France (prévu).
 - **Navigateurs** : les deux dernières versions de Chrome, Firefox, Safari et Edge. Internet Explorer n'est pas supporté, il est obsolète.
-- **Paiement** : Stripe, pour les abonnements de la version 2. Aucun paquet de paiement n'est ajouté avant validation par le porteur du projet.
+- **Paiement** : Stripe, pour les abonnements du P2. Aucun paquet de paiement n'est ajouté avant validation par le porteur du projet.
+- **Adresse à domicile** (plus tard) : effacée 30 jours après la partie. Jamais affichée.
 
 ## Décisions prises
 
 - L'utilisation est gratuite pour les joueurs.
-- Tout joueur inscrit peut créer une rencontre.
+- Tout joueur inscrit peut créer une rencontre. Un professionnel peut aussi en créer, dans un lieu qu'il gère.
+- Un avis est lié à une rencontre à laquelle le joueur a participé : un avis par jeu et par rencontre, un avis par lieu et par rencontre, un avis par joueur noté et par rencontre. Un joueur ne se note pas lui-même.
+- Avec l'espace professionnel complet (P1), un lieu publie quatre publications par mois. La limite est levée avec un abonnement payant, prévu en P2. Les événements restent illimités.
+- Connexion avec Google ou Facebook : retirée du périmètre.
 - L'organisateur valide les participants, manuellement ou automatiquement, selon le réglage de la rencontre.
 - L'inscription professionnelle est gratuite au lancement.
 - Les abonnements et le chèque cadeau sont une évolution, sans prix pour l'instant.
 - Le lancement couvre la grande région Ouest pour l'instant.
-- La V1 ne couvre que des lieux publics : pas de rencontre chez un particulier.
+- Le lancement ne couvre que des lieux publics : pas de rencontre chez un particulier.
 - Modération : avis et profils publiés sans validation préalable, bouton « Signaler », traitement sous 48 h par l'administrateur (masquer, supprimer, suspendre un compte), charte de bonne conduite dans les CGU.
 - Le web sort en premier, avec une PWA ; l'application native vient plus tard.
-- La gamification, la collection personnelle et la messagerie intégrée sont hors V1.
+- La gamification et la collection personnelle sont hors périmètre. La messagerie de la rencontre fait partie du P0 ; la messagerie privée entre deux utilisateurs reste hors périmètre.
 - L'analyse d'audience utilise un outil sans consentement (Matomo ou Plausible).
 
 ## User stories
@@ -159,11 +170,16 @@ Ces fonctionnalités sont prévues, mais elles ne font pas partie de la version 
 - En tant qu'organisateur, je veux annuler ma rencontre, pour prévenir les participants (E4-S8).
 - En tant que joueur, je veux recevoir un email quand je rejoins ou quitte une rencontre, quand elle est annulée, et un rappel 24 h avant, pour ne rien manquer (E7-S1, E7-S2).
 - En tant que joueur, je veux rejoindre une soirée récurrente d'un bar partenaire, pour trouver une table dès mon inscription (E9-S9, E4-S2).
-- En tant que joueur, je veux exporter ou supprimer mon compte, pour garder le contrôle de mes données (RGPD) (E1-S5).
-- En tant que nouveau joueur, je veux un onboarding court après mon inscription, que je peux passer étape par étape, pour démarrer sans effort (E1-S6).
+- En tant que joueur, je veux exporter ou supprimer mon compte, pour garder le contrôle de mes données (RGPD) (E1-S4).
+- En tant que nouveau joueur, je veux un onboarding court après mon inscription, que je peux passer étape par étape, pour démarrer sans effort (E1-S5).
 - En tant que joueur, je veux choisir et gérer mes jeux favoris, pour retrouver les jeux que j'aime (E2-S6).
 - En tant que joueur, je veux signaler un avis, un profil ou une rencontre, pour que la plateforme reste sûre (E15-S3).
 - En tant qu'administrateur, je veux saisir le catalogue de jeux, les lieux et les soirées récurrentes depuis un outil minimal, pour lancer la plateforme sans attendre le back office complet (E15-S4).
+- En tant que joueur, je veux inviter un joueur inscrit ou une personne par email à ma rencontre, pour compléter ma table (E4-S10).
+- En tant que joueur, je veux noter les autres participants d'une rencontre à laquelle j'ai pris part, pour aider à choisir qui inviter (E5-S3).
+- En tant que participant validé, je veux écrire dans la conversation de ma rencontre, pour me coordonner avec les autres (E13-S1).
+- En tant qu'organisateur, je veux échanger avec le lieu de ma rencontre dans un canal privé, pour régler les détails avec le lieu (E13-S4).
+- En tant que responsable de lieu, je veux gérer plusieurs établissements depuis le même compte, pour présenter tous mes lieux (E9-S10).
 
 ## Critères d'acceptation
 
@@ -185,6 +201,12 @@ Ces fonctionnalités sont prévues, mais elles ne font pas partie de la version 
 - Étant donné une soirée récurrente saisie par l'équipe pour un bar partenaire, quand elle est enregistrée, alors chaque occurrence apparaît comme une rencontre que l'on peut rejoindre.
 - Étant donné un nouvel utilisateur, quand il termine son inscription, alors un onboarding lui est proposé et chaque étape (jeux préférés, localisation) peut être passée sans bloquer l'accès à la plateforme.
 - Étant donné un joueur connecté, quand il ajoute un jeu à ses favoris, alors le jeu apparaît dans son profil ; au-delà de 10 jeux, l'ajout est refusé avec un message explicite.
+- Étant donné un joueur qui a participé à une rencontre qui a eu lieu, quand il note un autre participant, alors l'avis est enregistré ; quand il tente de se noter lui-même ou de noter quelqu'un qui n'était pas à la rencontre, alors l'action est refusée.
+- Étant donné un joueur qui a déjà donné un avis sur un jeu pour une rencontre, quand il tente un second avis sur ce jeu pour la même rencontre, alors l'action est refusée avec un message explicite.
+- Étant donné une conversation de groupe, quand un utilisateur qui n'est ni l'organisateur ni un participant accepté tente de la lire ou d'y écrire, alors l'accès est refusé.
+- Étant donné un professionnel qui ne gère pas un lieu, quand il tente de créer une rencontre dans ce lieu, alors la création est refusée.
+- Étant donné un lieu qui a déjà quatre publications dans le mois, quand il tente d'en publier une cinquième, alors la publication est refusée avec un message explicite ; les événements ne sont pas soumis à cette limite.
+- Étant donné une invitation envoyée à une adresse email, quand la personne crée un compte avec cette adresse, alors l'invitation est rattachée à son compte.
 
 ## Risques
 
@@ -196,8 +218,11 @@ Ces fonctionnalités sont prévues, mais elles ne font pas partie de la version 
 
 1. Quel modèle économique pour les abonnements des lieux (offres et prix) ?
 2. Quelle source ouverte pour le catalogue de jeux, et sous quelles conditions de licence ?
+3. Notifications dans l'application (nouvelle rencontre, validation, événement, conversation, nouveauté) : décidé en P1, avec la PWA. En P0, les notifications sont envoyées par email, y compris pour les nouveaux messages.
+4. La validation du SIRET se fait-elle automatiquement ou à la main par l'équipe ?
+5. Combien de temps garder l'email d'une personne invitée qui ne s'inscrit pas ?
 
-Décidé : les rencontres payantes, la collection personnelle, la gamification et l'application native sont hors V1 ; le web sort en premier, avec une PWA.
+Décidé : les rencontres payantes, la collection personnelle, la gamification et l'application native sont hors périmètre ; le web sort en premier, avec une PWA.
 
 <br>
 
@@ -217,7 +242,7 @@ Décidé : les rencontres payantes, la collection personnelle, la gamification e
 
 - **Players aged 18 to 34** (main target): want to find playing partners, discover games and new venues, and meet people around board games. Free to use.
 - **Game venues**: bars and cafés with a game offer, game bars, game libraries, associations and specialist shops. They present their venue, publish their events and posts, and manage their games. Sign-up is free at launch.
-- **Partners** (publishers, specialist shops): look for visibility. They are not users of the platform in V1; partnerships come later.
+- **Partners** (publishers, specialist shops): look for visibility. They are not users of the platform at launch; partnerships come later.
 - Journalists and investors are communication audiences, not users of the platform.
 
 **Personas** (summary of the market study):
@@ -228,8 +253,8 @@ Décidé : les rencontres payantes, la collection personnelle, la gamification e
 
 **Roles**:
 
-- An **organiser** is any registered player who creates a meetup.
-- A **venue** is a professional account (`ROLE_PLACE`).
+- An **organiser** is a registered player or a professional who creates a meetup. A professional only organises in a venue they manage.
+- A **venue** is a professional account (`ROLE_PLACE`). A professional can manage several venues. A venue can exist without an account: the Ludmigo team then creates its page. It is attached to a professional account once the SIRET is validated.
 
 ## Problem and current solution
 
@@ -250,33 +275,32 @@ Décidé : les rencontres payantes, la collection personnelle, la gamification e
 - **Goal**: let a player find and join a meetup around a game, in a dedicated venue or a partner bar, and let venues reach a qualified audience.
 - **Year 1**:
   - 3,000 to 5,000 player sign-ups.
-  - Venue sign-ups. The target of 540 paying clients concerns the subscription phase (version 2), not the free sign-up of version 1.
-  - 4,000 to 6,000 fans on the Facebook page (communication indicator).
+  - Venue sign-ups. The target of 540 paying clients concerns the subscription phase (P2), not the free sign-up at launch (P0).
 - **Product indicators** (starting targets, to review after three months):
   - 30 meetups joined per week.
   - 40% of players join a second meetup.
   - 10 active venues on the platform.
 
-## Versions
+## Priorities
 
-The product is built in versions. Each version is usable on its own and prepares the next: version 1 lets users find and join a meetup, version 1.1 enriches the experience, version 2 adds revenue. "Out of V1" means the feature is not planned for now.
+The product is built in priorities. Each tier is usable on its own and prepares the next: P0 lets users find and join a meetup, P1 enriches the experience, P2 adds revenue. "Out of scope" means the feature is not planned for now.
 
-| Version | Contents | Priority |
-| --- | --- | --- |
-| **Version 1 (launch)** | Account, onboarding, profile, favourite games, account export and deletion, game catalogue, map and public venues, meetups, recurring evenings in partner bars, email notifications, minimal venue profile, minimal admin tool, reporting and minimal moderation, quality and compliance | P0 |
-| **Version 1.1 (right after)** | Reviews and ratings, full professional area, blog and editorial pages, simple contact, link to the shop, installable web app (PWA), external group link and calendar export, "beginners welcome" badge, Google or Facebook sign-in, keyword search, offline mode, back office with log, analytics and SEO | P1 |
-| **Version 2 (evolutions)** | Professional subscriptions with online payment (Stripe), gift card, pricing based on the venue's capacity and city | Out of V1 |
-| **Later** | Native mobile app, gamification, built-in group messaging, personal collection, meetups at a private home, venue statistics, rules explanations, full contact form, nearby-meetup notifications | Out of V1 |
+| Priority | Contents |
+| --- | --- |
+| **P0, launch** | Account, onboarding, profile, favourite games, account export and deletion, game catalogue, map and public venues, meetups, recurring evenings in partner bars, email notifications, meetup group conversation, organiser-venue private messaging, new-message notifications, minimal admin tool, reporting and minimal moderation, quality and compliance |
+| **P1, right after launch** | Reviews and ratings, meetup invitations, minimal venue profile, full professional area, blog and editorial pages, simple contact, link to the shop, installable web app (PWA), external group link and calendar export, "beginners welcome" badge, newsletter and welcome email, in-app notifications with the PWA, keyword search, offline mode, back office with log, analytics and SEO |
+| **P2, evolutions** | Professional subscriptions with online payment (Stripe), lifting of the publication limit, gift card, pricing based on the venue's capacity and city |
+| **Out of scope** | Native mobile app, gamification, personal collection, meetups at a private home (the data model already allows them), venue statistics, rules explanations, full contact form, nearby-meetup notifications |
 
 ## Launch scope
 
-The launch covers P0, which includes email notifications, a minimal venue profile, entering the catalogue, venues and evenings, and minimal moderation. The rest of P1 follows right after. To avoid an empty start, 5 to 10 partner bars offer recurring evenings from day one: a venue event is joined like a meetup. V1 covers public venues only.
+The launch covers P0, which includes email notifications, entering the catalogue, venues and evenings, and minimal moderation. The rest of P1 follows right after. To avoid an empty start, 5 to 10 partner bars offer recurring evenings from day one: a venue event is joined like a meetup. The launch covers public venues only.
 
 ## Main features
 
-This table lists the features of version 1 and version 1.1.
+This table lists the P0 and P1 features.
 
-- **Priority**: P0 = version 1, needed for the launch; P1 = version 1.1, right after the launch.
+- **Priority**: P0 = needed for the launch; P1 = right after the launch.
 - **Step**: the step of the implementation plan where the feature is built: 1 = setup, 2 = data and authentication, 3 = main flow, 4 = additions, 5 = quality, 6 = go live. Two numbers ("2, 4") mean the feature is built in two stages.
 - **Epics**: the epic that holds the feature's user stories.
 
@@ -289,45 +313,53 @@ This table lists the features of version 1 and version 1.1.
 | Favourite games (choose and manage your favourite games, 10 at most) | Find the games you like | P0 | 4 | E2 |
 | Exploration map and public venues (map, filters by category and city, venue page) | Find where to play near you | P0 | 3 | E3 |
 | Meetups (search, create, join, leave, cancel, the organiser validates participants) | Find playing partners | P0 | 3 | E4 |
-| Recurring evenings in partner bars (venue event joinable like a meetup) | Always find a table from the launch | P0 | 4 | E3, E9 |
+| Recurring evenings in partner bars (venue event joinable like a meetup; player side only, venue-side scheduling is P1, E9-S9) | Always find a table from the launch | P0 | 4 | E3, E9 |
 | Email notifications (meetup joined, left, cancelled, reminder 24 h before) | Miss nothing | P0 | 4 | E7 |
-| Minimal venue profile (free professional account, page, opening hours, games, events) | Gain visibility | P0 | 2, 4 | E9 |
+| Minimal venue profile (free professional account, page, opening hours, games, events; page created by the team for a venue without an account, attached to an account once the SIRET is validated) | Gain visibility | P1 | 2, 4 | E9 |
 | Minimal admin tool (entering the catalogue, venues and evenings) | Launch without waiting for the full back office | P0 | 4 | E15 |
 | Reporting and minimal moderation ("Report" button, handled within 48 h) | Keep the platform safe | P0 | 4 | E15 |
-| Quality and compliance (accessibility, responsive, clear errors, security, hosting in France) | Use the platform with peace of mind | P0 | 1, 5 | E10 |
-| Reviews and ratings (after taking part in a game) | Help others choose | P1 | 4 | E5 |
-| Full professional area (posts, reviews, venue meetups) | Manage the venue's presence | P1 | 4 | E9 |
+| Quality and compliance (accessibility, responsive, clear errors, security, hosting in France) | Use the platform with peace of mind | P0 | 1, 2, 5 | E10 |
+| Reviews and ratings of games, venues and players (after a meetup you took part in) | Help others choose | P1 | 4 | E5 |
+| Full professional area (posts, reviews, venue meetups; four posts per month and per venue) | Manage the venue's presence | P1 | 4 | E9 |
+| Meetup invitations (registered player, or email address for a person without an account) | Complete your table with friends | P1 | 4 | E4 |
 | News, blog and editorial pages | Stay informed, be found on search engines | P1 | 4 | E11 |
 | Simple contact form (choice of subject) | Contact Ludmigo | P1 | 4 | E14 |
 | Link to the shop from a game page (board game shop affiliation) | Buy a game after discovering it | P1 | 4 | E2 |
 | Installable web app (PWA) with web notifications | Use the platform on the move, without downloading an app | P1 | 4 | E8 |
-| Link to an external group (WhatsApp, Discord) and calendar export for each meetup | Coordinate without building a messaging system | P1 | 4 | E13 |
+| Link to an external group (WhatsApp, Discord) and calendar export for each meetup |  | P1 | 4 | E13 |
+| Group conversation for each meetup, with new-message notifications | Coordinate inside the application | P0 | 4 | E13 |
+| Private messaging between the organiser and the meetup's venue | Talk with the venue inside the application | P0 | 4 | E13 |
 | "Beginners welcome" badge on a meetup or a game | Dare to come without knowing the rules | P1 | 4 | E4 |
-| Google or Facebook sign-in, newsletter and welcome email | Sign up without a new password, stay informed | P1 | 4 | E1 |
-| Keyword search on the map, game suggested by the organiser | Find quickly, not be limited by the catalogue | P1 | 4 | E3, E4 |
+| Newsletter and welcome email | Stay informed | P1 | 4 | E1 |
+| Keyword search on the map; game suggested by a player, visible after validation | Find quickly, not be limited by the catalogue | P1 | 4 | E3, E4 |
 | Cached data and offline network banner | Keep browsing without a network | P1 | 5 | E10 |
 | Back office: accounts with rights and log (administration actions, all deletions) | Control and traceability | P1 | 2, 5 | E15 |
 | Analytics (Matomo or Plausible, Search Console) and technical SEO | Measure traffic, be found | P1 | 5 | E16 |
 
-## Evolutions (out of V1)
+## Evolutions (P2)
 
-These features are planned, but they are not part of version 1. Their design will come at a later step, and subscription prices are not set yet.
+These features are planned, but they are not part of the launch. Their design will come at a later step, and subscription prices are not set yet.
 
-- **Professional subscriptions with online payment**: two tiers, with a possible annual option. The tiers include the dashboard, the number of events and posts, and the gift card. Venue sign-up stays free in V1.
+- **Professional subscriptions with online payment**: two tiers, with a possible annual option. The tiers include the dashboard, lifting of the publication limit (four per month with the full professional area in P1; events stay unlimited), and the gift card. Venue sign-up stays free at launch.
 - **Gift card** to buy games in a partner board game shop, tied to a subscription.
 - **Subscription pricing** based on the venue's capacity and city.
 - **Partnerships with independent publishers** and **dropshipping**, as future revenue leads.
+- **Player map**: show on the map the players who chose to be visible (pseudonym and city), with a "Make me visible" button. Priority to be decided; the visibility must be checked against GDPR before going live.
+- **Place or event suggestion**: a logged-in player proposes a venue or an event, validated by the team before publication. Priority to be decided.
+- **Correction suggestion**: a player reports an error on a venue's page. Priority to be decided.
+- **Date filters for events**: today, 7 days, this month, all upcoming. Priority to be decided.
+- **Venue claim**: the manager of an existing venue claims its page, in addition to the team attaching it to an account after SIRET validation. Priority to be decided.
+- **Vocabulary**: "tablée" is a synonym of "meetup" (rencontre), which remains the term in use.
 
-## Out of scope for version 1
+## Out of scope
 
-- Online payment and subscriptions, gift card (see Evolutions).
 - Paid meetups or ticketing.
-- Meetups at a private home (V1 is limited to public venues).
+- Meetups at a private home (the launch is limited to public venues; the data model already allows them for later).
 - Gamification and partner rewards.
-- Built-in group messaging (replaced by an external link) and private messaging between two users.
+- Private messaging between two users. Group conversation and organiser-venue messaging are part of P0.
 - Native mobile app (the PWA covers the need at first).
 - Personal collection.
-- Postponed after V1: rules explanations on a game page, notifications of new nearby meetups, venue statistics, full contact form.
+- Not planned (out of scope): rules explanations on a game page, notifications of new nearby meetups, venue statistics, full contact form.
 - Table booking system with stock management.
 - Internationalisation: the interface is in French only, and the project covers France only for now.
 
@@ -335,22 +367,26 @@ These features are planned, but they are not part of version 1. Their design wil
 
 - **Responsive** web platform, from 360×640 to 1920×1080 pixels.
 - **Accessibility**: sufficient contrast, consistent heading hierarchy, explicit link labels, `role`, `alt` and `title` attributes.
-- **Personal data**: GDPR (account export and deletion), hosting in France at OVH (planned).
+- **Personal data**: GDPR (account export and deletion), hosting in France (planned).
 - **Browsers**: the last two versions of Chrome, Firefox, Safari and Edge. Internet Explorer is not supported, it is obsolete.
-- **Payment**: Stripe, for the version 2 subscriptions. No payment package is added before the project owner validates it.
+- **Payment**: Stripe, for the P2 subscriptions. No payment package is added before the project owner validates it.
+- **Home address** (later): erased 30 days after the meetup. Never displayed.
 
 ## Decisions made
 
 - Use is free for players.
-- Any registered player can create a meetup.
+- Any registered player can create a meetup. A professional can also create one, in a venue they manage.
+- A review is linked to a meetup the player took part in: one review per game and per meetup, one review per venue and per meetup, one rating per participant and per meetup. A player cannot rate themselves.
+- With the full professional area (P1), a venue publishes four posts per month. The limit is lifted with a paid subscription, planned for P2. Events stay unlimited.
+- Google or Facebook sign-in: removed from scope.
 - The organiser validates participants, manually or automatically, depending on the meetup's setting.
 - Professional sign-up is free at launch.
 - Subscriptions and the gift card are an evolution, with no price for now.
 - The launch covers the Grand Ouest region for now.
-- V1 covers public venues only: no meetup at a private home.
+- The launch covers public venues only: no meetup at a private home.
 - Moderation: reviews and profiles published without prior validation, "Report" button, handled within 48 h by the administrator (hide, delete, suspend an account), code of conduct in the terms of use.
 - The web ships first, with a PWA; the native app comes later.
-- Gamification, the personal collection and built-in messaging are out of V1.
+- Gamification and the personal collection are out of scope. Meetup messaging is part of P0; private messaging between two users stays out of scope.
 - Analytics use a tool that needs no consent (Matomo or Plausible).
 
 ## User stories
@@ -368,11 +404,16 @@ These features are planned, but they are not part of version 1. Their design wil
 - As an organiser, I want to cancel my meetup, so that participants are warned (E4-S8).
 - As a player, I want to receive an email when I join or leave a meetup, when it is cancelled, and a reminder 24 h before, so that I miss nothing (E7-S1, E7-S2).
 - As a player, I want to join a recurring evening in a partner bar, so that I find a table as soon as I sign up (E9-S9, E4-S2).
-- As a player, I want to export or delete my account, so that I keep control of my data (GDPR) (E1-S5).
-- As a new player, I want a short onboarding after sign-up that I can skip step by step, so that I get started with no effort (E1-S6).
+- As a player, I want to export or delete my account, so that I keep control of my data (GDPR) (E1-S4).
+- As a new player, I want a short onboarding after sign-up that I can skip step by step, so that I get started with no effort (E1-S5).
 - As a player, I want to choose and manage my favourite games, so that I find the games I like (E2-S6).
 - As a player, I want to report a review, a profile or a meetup, so that the platform stays safe (E15-S3).
 - As an administrator, I want to enter the game catalogue, venues and recurring evenings from a minimal tool, so that the platform can launch without waiting for the full back office (E15-S4).
+- As a player, I want to invite a registered player or a person by email to my meetup, so that I complete my table (E4-S10).
+- As a player, I want to rate the other participants of a meetup I took part in, so that I help others choose whom to invite (E5-S3).
+- As a validated participant, I want to write in my meetup's conversation, so that I coordinate with the others (E13-S1).
+- As an organiser, I want to talk with my meetup's venue in a private channel, so that I settle the details with the venue (E13-S4).
+- As a venue manager, I want to manage several venues from the same account, so that I present all my venues (E9-S10).
 
 ## Acceptance criteria
 
@@ -394,6 +435,12 @@ These features are planned, but they are not part of version 1. Their design wil
 - Given a recurring evening entered by the team for a partner bar, when it is saved, then each occurrence appears as a meetup that can be joined.
 - Given a new user, when they finish signing up, then an onboarding is offered and each step (favourite games, location) can be skipped without blocking access to the platform.
 - Given a signed-in player, when they add a game to their favourites, then the game appears in their profile; beyond 10 games, the addition is refused with an explicit message.
+- Given a player who took part in a meetup that has taken place, when they rate another participant, then the rating is saved; when they try to rate themselves or someone who was not at the meetup, then the action is refused.
+- Given a player who has already reviewed a game for a meetup, when they try a second review of that game for the same meetup, then the action is refused with an explicit message.
+- Given a group conversation, when a user who is neither the organiser nor an accepted participant tries to read or write in it, then access is refused.
+- Given a professional who does not manage a venue, when they try to create a meetup there, then the creation is refused.
+- Given a venue that already has four posts this month, when it tries to publish a fifth, then the publication is refused with an explicit message; events are not subject to this limit.
+- Given an invitation sent to an email address, when the person creates an account with that address, then the invitation is attached to their account.
 
 ## Risks
 
@@ -405,5 +452,8 @@ These features are planned, but they are not part of version 1. Their design wil
 
 1. What business model for venue subscriptions (offers and prices)?
 2. Which open source for the game catalogue, and under which licence terms?
+3. In-app notifications (new meetup, validation, event, conversation, news): decided for P1, with the PWA. In P0, notifications are sent by email, including new messages.
+4. Is SIRET validation automatic or done by hand by the team?
+5. How long should we keep the email of an invited person who does not sign up?
 
-Decided: paid meetups, the personal collection, gamification and the native app are out of V1; the web ships first, with a PWA.
+Decided: paid meetups, the personal collection, gamification and the native app are out of scope; the web ships first, with a PWA.

@@ -88,7 +88,7 @@ Contrastes mesurés sur le fond `#F4F4F4` : texte principal 9,7:1, texte seconda
 - **Formulaire de contact** : choix du sujet en premier, puis les champs ; page de confirmation sobre.
 - **Blog** : cartes avec image, date et titre ; lecture sans inscription.
 - **Bandeau de cookies** : en bas de page, sans bloquer la lecture ; « Accepter » et « Refuser » ont le même poids visuel.
-- **Back office** : web uniquement, barre latérale, tableaux pour les listes, formulaires en colonne unique.
+- **Back office** : web uniquement ; navigation dans l'en-tête sur ordinateur et barre d'onglets en bas sur petit écran, listes en cartes, formulaires en colonne unique.
 
 ## Accessibilité
 
@@ -109,6 +109,10 @@ Contrastes mesurés sur le fond `#F4F4F4` : texte principal 9,7:1, texte seconda
 - **Erreur** : message texte et couleur d'erreur, jamais la couleur seule.
 - **Succès** : toast vert avec un message court.
 
+## Mode soirée (back office)
+
+Le back office propose un thème sombre, activé par la classe `.night` sur `<html>`. Le choix est mémorisé (`localStorage`, clé `ludmigo.admin.night`), sinon la préférence du système s'applique. Les jetons Tailwind (`@theme` dans `admin/src/index.css`) changent : fond `#141C20`, surface `#1F2A2F`, texte `#EEF2F3`, texte secondaire `#B4C0C5`, accent `#8FD3E3`. La page de documentation de l'API (`/api/docs`) suit le même réglage.
+
 ## Éléments graphiques
 
 - **Logo Ludmigo** : fourni en SVG dans `web/src/assets/logos/` : version avec la baseline, version couleur et version avec les personnages, chacune en noir et en blanc (6 fichiers). Une icône d'application sera dérivée de la version avec les personnages au lancement de l'application native.
@@ -116,7 +120,7 @@ Contrastes mesurés sur le fond `#F4F4F4` : texte principal 9,7:1, texte seconda
 - **Illustrations** : les quatre pions de la charte posés sur une table de jeu, déclinés pour les états vides et l'onboarding.
 - **Visuels de jeux** : fournis par les éditeurs ou par les utilisateurs, avec une image de repli neutre.
 - **Icônes des catégories de lieux** : bar à jeux, bar et café, ludothèque, association, boutique, pour la carte et les filtres.
-- **Captures d'écran** : pour les stores iOS et Android, avec l'application native (hors V1).
+- **Captures d'écran** : pour les stores iOS et Android, avec l'application native (hors périmètre).
 - **Gabarits du back office** : web uniquement ; pas de maquette mobile pour l'administration.
 
 <br>
@@ -217,7 +221,7 @@ Contrasts measured on the `#F4F4F4` background: main text 9.7:1, secondary text 
 - **Contact form**: choice of subject first, then the fields; plain confirmation page.
 - **Blog**: cards with image, date and title; reading without signing up.
 - **Cookie banner**: at the bottom of the page, without blocking reading; "Accept" and "Refuse" have the same visual weight.
-- **Back office**: web only, sidebar, tables for lists, single-column forms.
+- **Back office**: web only; navigation in the header on desktop and a bottom tab bar on small screens, lists as cards, single-column forms.
 
 ## Accessibility
 
@@ -238,6 +242,10 @@ Contrasts measured on the `#F4F4F4` background: main text 9.7:1, secondary text 
 - **Error**: text message and error colour, never colour alone.
 - **Success**: green toast with a short message.
 
+## Evening mode (back office)
+
+The back office offers a dark theme, enabled by the `.night` class on `<html>`. The choice is remembered (`localStorage`, key `ludmigo.admin.night`), otherwise the system preference applies. The Tailwind tokens (`@theme` in `admin/src/index.css`) change: background `#141C20`, surface `#1F2A2F`, text `#EEF2F3`, secondary text `#B4C0C5`, accent `#8FD3E3`. The API documentation page (`/api/docs`) follows the same setting.
+
 ## Graphic assets
 
 - **Ludmigo logo**: provided as SVG in `web/src/assets/logos/`: tagline version, colour version and people version, each in black and in white (6 files). An app icon will be derived from the people version when the native app launches.
@@ -245,5 +253,5 @@ Contrasts measured on the `#F4F4F4` background: main text 9.7:1, secondary text 
 - **Illustrations**: the four brand pawns placed on a game table, adapted for empty states and onboarding.
 - **Game visuals**: supplied by publishers or users, with a neutral fallback image.
 - **Venue category icons**: game bar, bar and café, game library, association, shop, for the map and the filters.
-- **Screenshots**: for the iOS and Android stores, with the native app (out of V1).
+- **Screenshots**: for the iOS and Android stores, with the native app (out of scope).
 - **Back office templates**: web only; no mobile mock-up for administration.
