@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\RegisterRequest;
+use App\Entity\Consent;
 use App\Entity\User;
+use App\Enum\ConsentType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,6 +40,9 @@ final class RegisterController
 
         $user->setPassword($hasher->hashPassword($user, $payload->password));
         $em->persist($user);
+        // Preuve RGPD et choix newsletter, chacun avec la version du texte / GDPR proof and newsletter choice, each with the text version
+        $em->persist(new Consent($user, ConsentType::Rgpd, $payload->acceptTerms));
+        $em->persist(new Consent($user, ConsentType::Newsletter, $payload->acceptNewsletter));
         $em->flush();
 
         return new JsonResponse([

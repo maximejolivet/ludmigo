@@ -13,29 +13,18 @@ WEB_DIR := web
 ADMIN_DIR := admin
 MOBILE_DIR := mobile
 
-# Moteur de base de données : mariadb (défaut) ou postgres. Exemple : make db-up DB=postgres
-# Database engine: mariadb (default) or postgres. Example: make db-up DB=postgres
-DB ?= mariadb
-ifeq ($(DB),postgres)
-DB_SERVICE := postgres
-DB_LABEL := PostgreSQL
-DB_PORT := 5432
-DB_URL := postgresql://ludmigo:ludmigo@127.0.0.1:5432/ludmigo?serverVersion=17&charset=utf8
-else ifeq ($(DB),mariadb)
+# Base de données locale : MariaDB, dans le conteneur "db"
+# Local database: MariaDB, in the "db" container
 DB_SERVICE := db
 DB_LABEL := MariaDB
 DB_PORT := 3306
 DB_URL := mysql://ludmigo:ludmigo@127.0.0.1:3306/ludmigo?serverVersion=mariadb-10.11.0&charset=utf8mb4
-else
-$(error DB must be mariadb or postgres, got "$(DB)")
-endif
 
 # Versions cibles (à garder synchronisées avec les Dockerfiles et le README)
 # Target versions (keep in sync with the Dockerfiles and README)
 PHP_VERSION := 8.5
 NODE_VERSION := 24
 MARIADB_VERSION := 10.11
-POSTGRES_VERSION := 17
 SYMFONY_VERSION := 7
 REACT_VERSION := 19
 
@@ -61,7 +50,7 @@ dev: hosts db-up proxy-up api-env migrate ## Start the database and proxy, then 
 	@$(MAKE) -j3 api-serve web-dev admin-dev
 
 stop: ## Stop all containers (data is kept)
-	$(COMPOSE) --profile postgres stop
+	$(COMPOSE) stop
 
 urls: ## Show the development URLs
 	@echo ""
@@ -71,6 +60,7 @@ urls: ## Show the development URLs
 	@echo "  Back office       http://ludmigo.test/admin"
 	@echo "  Vite (direct)     http://localhost:5173  (back office: http://localhost:5174/admin/)"
 	@echo "  $(DB_LABEL)       127.0.0.1:$(DB_PORT)  (ludmigo / ludmigo)"
+	@echo "  phpMyAdmin        http://phpmyadmin.ludmigo.test  (ludmigo / ludmigo)"
 	@echo "  Expo (mobile)     run 'make mobile-start'"
 	@echo ""
 
@@ -86,7 +76,7 @@ info: ## Show domains, last commit and versions
 	@echo "  Last commit       $$(git log -1 --format='%h %s (%ar)' 2>/dev/null || echo n/a)"
 	@echo ""
 	@echo "  Target versions"
-	@echo "    PHP $(PHP_VERSION) · Node.js $(NODE_VERSION) · MariaDB $(MARIADB_VERSION) / PostgreSQL $(POSTGRES_VERSION) · Symfony $(SYMFONY_VERSION) · React $(REACT_VERSION)"
+	@echo "    PHP $(PHP_VERSION) · Node.js $(NODE_VERSION) · MariaDB $(MARIADB_VERSION) · Symfony $(SYMFONY_VERSION) · React $(REACT_VERSION)"
 	@echo ""
 	@echo "  Installed"
 	@echo "    $$(php -v 2>/dev/null | head -1 || echo 'php: missing')"
@@ -110,9 +100,11 @@ install: ## Install PHP and JavaScript dependencies (and the Swagger UI assets)
 # --- Domaine local ---
 # --- Local domain ---
 
-hosts: ## Add ludmigo.test to /etc/hosts (asks for the sudo password once)
-	@grep -q 'ludmigo.test' /etc/hosts || echo '127.0.0.1 ludmigo.test' | sudo tee -a /etc/hosts >/dev/null
-	@echo "ludmigo.test -> 127.0.0.1 OK"
+hosts: ## Add ludmigo.test and phpmyadmin.ludmigo.test to /etc/hosts (asks for the sudo password once)
+	@for h in ludmigo.test phpmyadmin.ludmigo.test; do \
+		grep -q "$$h" /etc/hosts || echo "127.0.0.1 $$h" | sudo tee -a /etc/hosts >/dev/null; \
+		echo "$$h -> 127.0.0.1 OK"; \
+	done
 
 # Démarre Colima s'il est installé et que Docker ne répond pas
 # Start Colima if it is installed and Docker is not responding
@@ -128,41 +120,37 @@ proxy-up: colima-up ## Start the local proxy on http://ludmigo.test
 # --- Base de données ---
 # --- Database ---
 
-db-up: colima-up ## Start the database and wait until it is ready (DB=mariadb|postgres, default mariadb)
-	$(COMPOSE) --profile $(DB) up -d --wait $(DB_SERVICE)
+db-up: colima-up ## Start the database and phpMyAdmin, and wait until the database is ready
+	$(COMPOSE) up -d --wait $(DB_SERVICE) phpmyadmin
 
 db-down: ## Stop the database (data is kept)
-	$(COMPOSE) --profile $(DB) stop $(DB_SERVICE)
+	$(COMPOSE) stop $(DB_SERVICE) phpmyadmin
 
 db-logs: ## Show the database logs
-	$(COMPOSE) --profile $(DB) logs -f $(DB_SERVICE)
+	$(COMPOSE) logs -f $(DB_SERVICE)
 
 db-shell: ## Open a SQL client on the ludmigo database
-ifeq ($(DB),postgres)
-	$(COMPOSE) --profile postgres exec postgres psql -U ludmigo ludmigo
-else
 	$(COMPOSE) exec db mariadb -uludmigo -pludmigo ludmigo
-endif
 
-db-reset: ## DESTROY local data (both engines), then recreate an empty database
-	$(COMPOSE) --profile mariadb --profile postgres down -v
+db-reset: ## DESTROY local data, then recreate an empty database
+	$(COMPOSE) down -v
 	$(MAKE) db-up
 
 # --- API Symfony ---
 # --- Symfony API ---
 
-api-env: ## Create api/.env.local with the local database connection (DB=mariadb|postgres) (does not overwrite an existing file)
+api-env: ## Create api/.env.local with the local database connection (does not overwrite an existing file)
 	@test -d $(API_DIR) || (echo "The $(API_DIR)/ folder does not exist yet." && exit 1)
 	@test -f $(API_DIR)/.env.local || printf 'DATABASE_URL="%s"\n' '$(DB_URL)' > $(API_DIR)/.env.local
-	@echo "api/.env.local OK (to switch engine, delete it and run 'make api-env DB=<mariadb|postgres>')"
+	@echo "api/.env.local OK"
 
 # Vérifie que les dépendances Composer sont installées (non listé dans make help)
 # Check that Composer dependencies are installed (not listed in make help)
 api-deps:
 	@test -d $(API_DIR)/vendor || (echo "api/vendor is missing: run 'make install' first." && exit 1)
 
-migrate: api-deps ## Apply Doctrine migrations
-	cd $(API_DIR) && php bin/console doctrine:migrations:migrate --no-interaction
+migrate: api-deps ## Update the database schema from the entities (no migration files)
+	cd $(API_DIR) && php bin/console doctrine:schema:update --force --no-interaction
 
 api-serve: api-deps ## Start the API on http://127.0.0.1:8000
 	cd $(API_DIR) && php -S 127.0.0.1:8000 -t public

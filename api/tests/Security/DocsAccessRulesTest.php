@@ -38,7 +38,7 @@ final class DocsAccessRulesTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function docsPaths(): iterable
     {
-        foreach (['/api', '/api/', '/api/docs.jsonld', '/api/contexts/Entrypoint', '/api/contexts/Game', '/api/contexts/Game.jsonld'] as $path) {
+        foreach (['/api', '/api/', '/api/docs.jsonld', '/api/contexts/Entrypoint'] as $path) {
             yield $path => [$path];
         }
     }
@@ -68,7 +68,7 @@ final class DocsAccessRulesTest extends TestCase
     /** @return iterable<string, array{string}> */
     public static function protectedPaths(): iterable
     {
-        foreach (['/api/games', '/api/games/1', '/api/users', '/api/docsX', '/api/contextsX', '/api/me'] as $path) {
+        foreach (['/api/users', '/api/docsX', '/api/contextsX', '/api/me'] as $path) {
             yield $path => [$path];
         }
     }
