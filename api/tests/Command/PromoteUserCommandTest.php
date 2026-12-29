@@ -21,6 +21,7 @@ final class PromoteUserCommandTest extends KernelTestCase
         $kernel = self::bootKernel();
         $this->em = static::getContainer()->get(EntityManagerInterface::class);
         $this->em->getConnection()->executeStatement('DELETE FROM refresh_token');
+        $this->em->getConnection()->executeStatement('DELETE FROM consent');
         $this->em->getConnection()->executeStatement('DELETE FROM user');
         $this->em->getConnection()->executeStatement(
             "INSERT INTO user (id, email, password, roles, pseudo, created_at) VALUES (UNHEX(REPLACE(UUID(), '-', '')), 'a@example.com', 'x', '[\"ROLE_USER\"]', 'ada', NOW())",

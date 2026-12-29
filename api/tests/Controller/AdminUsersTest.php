@@ -19,13 +19,14 @@ final class AdminUsersTest extends WebTestCase
         $this->client = static::createClient();
         $db = static::getContainer()->get(EntityManagerInterface::class)->getConnection();
         $db->executeStatement('DELETE FROM refresh_token');
+        $db->executeStatement('DELETE FROM consent');
         $db->executeStatement('DELETE FROM user');
     }
 
     private function tokenFor(string $email, string $pseudo): string
     {
         $json = ['CONTENT_TYPE' => 'application/json'];
-        $this->client->request('POST', '/api/auth/register', server: $json, content: json_encode(['email' => $email, 'password' => 'correct-horse-1', 'pseudo' => $pseudo], \JSON_THROW_ON_ERROR));
+        $this->client->request('POST', '/api/auth/register', server: $json, content: json_encode(['email' => $email, 'password' => 'correct-horse-1', 'pseudo' => $pseudo, 'acceptTerms' => true], \JSON_THROW_ON_ERROR));
         $this->client->request('POST', '/api/auth/login', server: $json, content: json_encode(['email' => $email, 'password' => 'correct-horse-1'], \JSON_THROW_ON_ERROR));
 
         return json_decode((string) $this->client->getResponse()->getContent(), true)['token'];
