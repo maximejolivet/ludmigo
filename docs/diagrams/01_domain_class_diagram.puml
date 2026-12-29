@@ -1,0 +1,59 @@
+@startuml
+title Domaine Ludmigo (api/src/Entity, api/src/Enum)
+' Domaine Ludmigo : entités et enum tels qu'ils existent dans api/src (source de vérité : le code)
+' Ludmigo domain: entities and enum as they exist in api/src (source of truth: the code)
+skinparam classAttributeIconSize 0
+
+class User <<Entity>> {
+  - id: Uuid
+  - email: string
+  - password: string
+  - roles: list<string>
+  - pseudo: string
+  - city: ?string
+  - createdAt: DateTimeImmutable
+  - deletedAt: ?DateTimeImmutable
+  + markDeleted(): static
+}
+
+class Game <<Entity>> {
+  - id: Uuid
+  - name: string
+  - description: ?string
+  - minPlayers: int
+  - maxPlayers: int
+  - durationMinutes: ?int
+  - difficulty: GameDifficulty
+  - imageUrl: ?string
+  - createdAt: DateTimeImmutable
+}
+
+enum GameDifficulty <<Enum>> {
+  Beginner
+  Intermediate
+  Expert
+}
+
+class RefreshToken <<Entity>> {
+  # id: int|string|null
+  # refreshToken: ?string
+  # username: ?string
+  # valid: ?DateTimeInterface
+}
+
+Game "0..*" --> "1" GameDifficulty : difficulty (colonne enum)
+
+User "1" .. "0..*" RefreshToken : username (lien logique, sans FK)
+
+note bottom of Game
+  Aucune relation Doctrine ORM dans src/Entity.
+  Game est géré par ROLE_ADMIN : pas de propriétaire.
+  No Doctrine ORM relation in src/Entity.
+  Game is managed by ROLE_ADMIN: no owner.
+end note
+
+note bottom of RefreshToken
+  Hérite de AbstractRefreshToken (bundle gesdinet). Champs protégés.
+  Inherits AbstractRefreshToken (gesdinet bundle). Protected fields.
+end note
+@enduml

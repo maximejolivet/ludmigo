@@ -30,7 +30,7 @@ Le document des epics reste la source des stories : une story ajoutée ou modifi
 | --- | --- | --- |
 | **Urgent** | Problème de sécurité, production cassée, parcours principal bloqué | Pris immédiatement, avant toute autre carte |
 | **Standard** | Stories P0 et P1 | Pris dans l'ordre du backlog |
-| **Plus tard** | Stories hors V1 et idées pas encore dans le PRD | Pris seulement quand aucune story P0 ou P1 n'est prête |
+| **Plus tard** | Stories P2, hors périmètre et idées pas encore dans le PRD | Pris seulement quand aucune story P0 ou P1 n'est prête |
 
 ## Définition de prêt
 
@@ -72,13 +72,6 @@ Revus une fois par semaine, avec les indicateurs produit du PRD :
 - **Réapprovisionnement** : quand Prêt contient moins de 3 cartes, les stories suivantes du backlog sont préparées.
 - **Rétrospective** : une fois par mois, une question : qu'est-ce qui a ralenti le flux ? La réponse est ajoutée à ce document.
 
-## Lien avec les étapes BMAD
-
-| Étape BMAD | Usage dans le Kanban |
-| --- | --- |
-| Backlog (epics) | Source de la colonne Backlog |
-| Développement (plan d'implémentation) | Cartes en cours, un point de contrôle par étape avant de passer à la suivante |
-| Après le lancement | Tableau gardé comme seul outil de suivi, avec des classes de service pour les corrections et les nouvelles idées |
 
 <br>
 
@@ -120,7 +113,7 @@ The epics document remains the source of the stories: a story added or changed i
 | --- | --- | --- |
 | **Urgent** | Security problem, broken production, blocked main flow | Taken immediately, before any other card |
 | **Standard** | P0 and P1 stories | Taken in backlog order |
-| **Later** | Out-of-V1 stories and ideas not yet in the PRD | Taken only when no P0 or P1 story is ready |
+| **Later** | P2 stories, out-of-scope stories and ideas not yet in the PRD | Taken only when no P0 or P1 story is ready |
 
 ## Definition of ready
 
@@ -161,11 +154,3 @@ Reviewed once a week, with the product indicators of the PRD:
 - **Weekly review (30 minutes)**: look at the board, the blocked cards and the indicators; choose the next week's cards.
 - **Replenishment**: when Ready holds fewer than 3 cards, the next backlog stories are prepared.
 - **Retrospective**: once a month, one question: what slowed the flow? The answer is added to this document.
-
-## Link with the BMAD steps
-
-| BMAD step | Use in the Kanban |
-| --- | --- |
-| Backlog (epics) | Source of the Backlog column |
-| Development (implementation plan) | Cards in progress, one checkpoint per step before moving to the next |
-| After the launch | Board kept as the only tracking tool, with service classes for fixes and new ideas |

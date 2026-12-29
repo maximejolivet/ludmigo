@@ -1,19 +1,19 @@
 # Plan d'implémentation
 
-## Ordre de livraison : par versions
+## Ordre de livraison : par priorités
 
-1. **Version 1 (lancement, P0)** : les étapes 1 à 6, avec de l'étape 4 les éléments marqués P0.
-2. **Version 1.1 (juste après, P1)** : le reste de l'étape 4 marqué P1 et les éléments P1 de l'étape 5.
-3. **Version 2 (évolutions)** : abonnements avec paiement en ligne, chèque cadeau. Elle n'est pas planifiée ici.
+1. **P0 (lancement)** : les étapes 1 à 6, avec de l'étape 4 les éléments marqués P0.
+2. **P1 (juste après le lancement)** : le reste de l'étape 4 marqué P1 et les éléments P1 de l'étape 5.
+3. **P2 (évolutions)** : abonnements avec paiement en ligne, chèque cadeau. Elle n'est pas planifiée ici.
 
 ## Étape 1 : mise en place du projet
 
-- **Repo** : monorepo `api/`, `web/`, `mobile/`, `packages/`, déjà en place (README et Renovate).
-- **Environnement** : Docker Compose pour MariaDB ou PostgreSQL, PHP 8.5, Node.js 24 LTS.
+- **Repo** : monorepo `api/`, `web/`, `admin/`, `mobile/`, `packages/`, npm workspaces. Le code existant doit être déplacé vers cette structure (voir 03_ARCHITECTURE.md, « Décisions prises »).
+- **Environnement** : Docker Compose pour PostgreSQL, PHP 8.5, Node.js 24 LTS.
 - **Dépendances** : `composer install` dans `api/`, `npm install` à la racine (workspaces).
-- **Squelettes** : Symfony 7 et API Platform dans `api/`, Vite et React 19 dans `web/`, Expo dans `mobile/`, types partagés dans `packages/`.
-- **Outils qualité** : PHP-CS-Fixer, PHPStan, ESLint, Vitest, Jest et PHPUnit configurés et lançables.
-- **Déploiement** : hébergement de préproduction relié au dépôt : Vercel pour le web, OVH France pour l'API.
+- **Squelettes** : Symfony 7 et API Platform dans `api/`, Twig et Vite avec React 19 dans `web/`, Expo dans `mobile/`, paquets partagés dans `packages/`.
+- **Outils qualité** : PHP-CS-Fixer, PHPStan, TypeScript (`tsc`), oxlint, Vitest, Jest et PHPUnit configurés et lançables.
+- **Déploiement** : hébergement de préproduction relié au dépôt : hébergement en France pour l'API et le web.
 
 **Points de contrôle** :
 
@@ -37,36 +37,38 @@
 
 Ordre conseillé : l'API d'abord, puis les écrans.
 
-1. **API** : endpoints catalogue (`Game`), lieux (`Place`), rencontres (`Meetup`) en lecture, puis création et participation.
-2. **Web** : Accueil, Recherche de rencontres, Détail d'une rencontre, action « Rejoindre ».
+1. **API** : endpoints catalogue (`Game`), lieux (`Venue`), rencontres (`GameSession`) en lecture, puis création et participation.
+2. **Web** : Accueil, carte d'exploration (E3), Recherche de rencontres, Détail d'une rencontre, action « Rejoindre ».
 3. **Web** : Créer une rencontre, connexion depuis une action (retour automatique).
-4. **Web sur téléphone** : mêmes parcours sur petit écran, navigation en onglets. L'application native est hors V1 (le squelette `mobile/` reste en place).
+4. **Web sur téléphone** : mêmes parcours sur petit écran, navigation en onglets. L'application native est hors périmètre (le squelette `mobile/` reste en place).
 5. **Tests** : Vitest et Testing Library pour le web, tests API pour la capacité (places) et les doublons de participation.
 
 **Point de contrôle** : le parcours « trouver et rejoindre une rencontre » fonctionne sur le web (ordinateur et téléphone), avec un compte de test.
 
 ## Étape 4 : compléments de lancement, puis P1
 
-Les points 1 à 4 complètent le lancement ; les points 5 à 9 (P1) suivent juste après. Les epics E9 à E14 sont construits à cette étape, selon la colonne « Étape » des epics.
+Les points 1 à 4 complètent le lancement ; les points 5 à 11 (P1) suivent juste après. Les stories marquées 4 dans la colonne « Étape » des epics sont construites à cette étape.
 
 **Lancement**
 
 1. Notifications par email : rencontre rejointe, quittée, annulée, rappel 24 h avant (E7).
-2. Profil de lieu minimal : fiche (adresse, horaires, jeux) et événements du lieu (E9).
-3. Soirées récurrentes des 5 à 10 bars partenaires, rejoignables comme une rencontre (E3, E9). Au début, l'équipe les saisit elle-même, avec l'outil d'administration minimal (E15-S4).
-4. Carte d'exploration (E3), profil complet, onboarding et jeux favoris (E1-S6, E2-S6), suppression et export de compte (RGPD) (E1), signalement et modération minimale (E15-S3).
+2. Soirées récurrentes des 5 à 10 bars partenaires, rejoignables comme une rencontre (E3, E9). Au début, l'équipe les saisit elle-même, avec l'outil d'administration minimal (E15-S4).
+3. Profil complet, onboarding et jeux favoris (E1-S5, E2-S6), suppression et export de compte (RGPD) (E1), signalement et modération minimale (E15-S3).
+4. Messagerie de la rencontre : conversation de groupe avec notification des nouveaux messages (E13-S1, E13-S2), et messagerie privée entre l'organisateur et le lieu.
 
 La charte graphique et les logos SVG sont dans `web/src/assets/logos/`.
 
 **Juste après le lancement (P1)**
 
 5. Avis et notes sur les jeux (E5).
-6. Espace professionnel complet : jeux, publications, avis et rencontres du lieu (E9).
+6. Profil de lieu minimal et espace professionnel complet : fiche, jeux, publications, avis et rencontres du lieu (E9).
 7. Blog, pages éditoriales et formulaire de contact simple (E11, E14).
 8. Lien de groupe externe, export calendrier et badge « débutants bienvenus » (E13-S3, E4-S9).
-9. Web push via la PWA (E8-S2).
+9. Notifications dans l'application et web push via la PWA (E8-S2 pour le web push).
+10. Newsletter et email de bienvenue (E1-S2), lien vers la boutique (E2-S5), invitations à une rencontre (E4-S10).
+11. Recherche par mots-clés sur la carte et jeux suggérés par les joueurs (E3-S4, E4-S7).
 
-Hors V1 : collection personnelle (E6), gamification (E12), messagerie intégrée (E13-S1, E13-S2), application native (E8-S1), rencontres chez un particulier.
+Hors périmètre : collection personnelle (E6), gamification (E12), messagerie privée entre deux utilisateurs, application native (E8-S1), rencontres chez un particulier.
 
 **Point de contrôle** : chaque fonctionnalité a ses tests API et au moins un test d'écran.
 
@@ -86,17 +88,17 @@ Hors V1 : collection personnelle (E6), gamification (E12), messagerie intégrée
 ## Étape 6 : mise en ligne
 
 1. **Plan de test** : parcours principaux et alternatifs joués en préproduction, avec un compte de test par rôle.
-2. **Déploiement** : API et web en préproduction, puis en production. Pas de build mobile : l'application native est hors V1.
+2. **Déploiement** : API et web en préproduction, puis en production. Pas de build mobile : l'application native est hors périmètre.
 3. **Sauvegardes** : sauvegarde de la base testée par une restauration **avant** la première mise en production.
 4. **Retour arrière** : version précédente de l'API et du web conservée ; migrations réversibles ou compatibles avec la version précédente.
 5. **Suivi** : journalisation des erreurs, alertes par email sur les erreurs 5xx avec Sentry, indicateurs du PRD suivis chaque semaine.
 6. **Pages légales** : CGU, mentions légales, politique de cookies et bandeau de consentement, validés par un juriste avant la mise en ligne.
-7. **Hébergement** : OVH France, préproduction et production préparées : un VPS pour l'API et la base de données, dimensionné au départ à 2 vCPU et 4 Go de RAM, à ajuster avec les mesures de la préproduction.
+7. **Hébergement** : en France, préproduction et production préparées : un VPS pour l'API et la base de données, dimensionné au départ à 2 vCPU et 4 Go de RAM, à ajuster avec les mesures de la préproduction.
 
 **Points de contrôle** :
 
 - Tous les critères d'acceptation du PRD sont vérifiés en préproduction.
-- Les pages légales sont validées et l'hébergement OVH France est opérationnel.
+- Les pages légales sont validées et l'hébergement en France est opérationnel.
 - Un retour arrière a été testé en préproduction.
 - Les problèmes restants sont suivis en tant qu'issues GitHub, avec un libellé de priorité, sur le tableau du projet.
 
@@ -116,20 +118,20 @@ Hors V1 : collection personnelle (E6), gamification (E12), messagerie intégrée
 
 # Implementation plan
 
-## Delivery order: by versions
+## Delivery order: by priorities
 
-1. **Version 1 (launch, P0)**: steps 1 to 6, with the P0 items of step 4.
-2. **Version 1.1 (right after, P1)**: the rest of step 4 marked P1 and the P1 items of step 5.
-3. **Version 2 (evolutions)**: subscriptions with online payment, gift card. It is not planned here.
+1. **P0 (launch)**: steps 1 to 6, with the P0 items of step 4.
+2. **P1 (right after launch)**: the rest of step 4 marked P1 and the P1 items of step 5.
+3. **P2 (evolutions)**: subscriptions with online payment, gift card. It is not planned here.
 
 ## Step 1: project setup
 
-- **Repo**: `api/`, `web/`, `mobile/`, `packages/` monorepo, already in place (README and Renovate).
-- **Environment**: Docker Compose for MariaDB or PostgreSQL, PHP 8.5, Node.js 24 LTS.
+- **Repo**: `api/`, `web/`, `admin/`, `mobile/`, `packages/` monorepo, npm workspaces. The existing code must be moved to this layout (see 03_ARCHITECTURE.md, "Decisions made").
+- **Environment**: Docker Compose for PostgreSQL, PHP 8.5, Node.js 24 LTS.
 - **Dependencies**: `composer install` in `api/`, `npm install` at the root (workspaces).
-- **Skeletons**: Symfony 7 and API Platform in `api/`, Vite and React 19 in `web/`, Expo in `mobile/`, shared types in `packages/`.
-- **Quality tools**: PHP-CS-Fixer, PHPStan, ESLint, Vitest, Jest and PHPUnit configured and runnable.
-- **Deployment**: staging hosting connected to the repository: Vercel for the web, OVH France for the API.
+- **Skeletons**: Symfony 7 and API Platform in `api/`, Twig and Vite with React 19 in `web/`, Expo in `mobile/`, shared packages in `packages/`.
+- **Quality tools**: PHP-CS-Fixer, PHPStan, TypeScript (`tsc`), oxlint, Vitest, Jest and PHPUnit configured and runnable.
+- **Deployment**: staging hosting connected to the repository: hosting in France for the API and the web.
 
 **Checkpoints**:
 
@@ -153,36 +155,38 @@ Hors V1 : collection personnelle (E6), gamification (E12), messagerie intégrée
 
 Recommended order: the API first, then the screens.
 
-1. **API**: catalogue (`Game`), venue (`Place`) and meetup (`Meetup`) endpoints for reading, then creation and participation.
-2. **Web**: Home, Meetup search, Meetup detail, "Join" action.
+1. **API**: catalogue (`Game`), venue (`Venue`) and meetup (`GameSession`) endpoints for reading, then creation and participation.
+2. **Web**: Home, exploration map (E3), Meetup search, Meetup detail, "Join" action.
 3. **Web**: Create a meetup, sign-in from an action (automatic return).
-4. **Web on a phone**: same flows on a small screen, tab navigation. The native app is out of V1 (the `mobile/` skeleton stays in place).
+4. **Web on a phone**: same flows on a small screen, tab navigation. The native app is out of scope (the `mobile/` skeleton stays in place).
 5. **Tests**: Vitest and Testing Library for the web, API tests for capacity (seats) and duplicate participations.
 
 **Checkpoint**: the "find and join a meetup" flow works on the web (computer and phone), with a test account.
 
 ## Step 4: launch additions, then P1
 
-Items 1 to 4 complete the launch; items 5 to 9 (P1) follow right after. Epics E9 to E14 are built at this step, following the "Step" column of the epics.
+Items 1 to 4 complete the launch; items 5 to 11 (P1) follow right after. Stories marked 4 in the "Step" column of the epics are built at this step.
 
 **Launch**
 
 1. Email notifications: meetup joined, left, cancelled, reminder 24 h before (E7).
-2. Minimal venue profile: page (address, hours, games) and venue events (E9).
-3. Recurring evenings of the 5 to 10 partner bars, joinable like a meetup (E3, E9). At first, the team enters them itself, with the minimal admin tool (E15-S4).
-4. Exploration map (E3), full profile, onboarding and favourite games (E1-S6, E2-S6), account deletion and export (GDPR) (E1), reporting and minimal moderation (E15-S3).
+2. Recurring evenings of the 5 to 10 partner bars, joinable like a meetup (E3, E9). At first, the team enters them itself, with the minimal admin tool (E15-S4).
+3. Full profile, onboarding and favourite games (E1-S5, E2-S6), account deletion and export (GDPR) (E1), reporting and minimal moderation (E15-S3).
+4. Meetup messaging: group conversation with new-message notifications (E13-S1, E13-S2), and private messaging between the organiser and the venue.
 
 The visual identity and the SVG logos are in `web/src/assets/logos/`.
 
 **Right after the launch (P1)**
 
 5. Reviews and ratings on games (E5).
-6. Full professional area: games, posts, reviews and meetups of the venue (E9).
+6. Minimal venue profile and full professional area: page, games, posts, reviews and meetups of the venue (E9).
 7. Blog, editorial pages and simple contact form (E11, E14).
 8. External group link, calendar export and "beginners welcome" badge (E13-S3, E4-S9).
-9. Web push through the PWA (E8-S2).
+9. In-app notifications and web push through the PWA (E8-S2 for web push).
+10. Newsletter and welcome email (E1-S2), link to the shop (E2-S5), meetup invitations (E4-S10).
+11. Keyword search on the map and games suggested by players (E3-S4, E4-S7).
 
-Out of V1: personal collection (E6), gamification (E12), built-in messaging (E13-S1, E13-S2), native app (E8-S1), meetups at a private home.
+Out of scope: personal collection (E6), gamification (E12), private messaging between two users, native app (E8-S1), meetups at a private home.
 
 **Checkpoint**: every feature has its API tests and at least one screen test.
 
@@ -202,17 +206,17 @@ Out of V1: personal collection (E6), gamification (E12), built-in messaging (E13
 ## Step 6: going live
 
 1. **Test plan**: main and alternative flows played on staging, with one test account per role.
-2. **Deployment**: API and web to staging, then to production. No mobile build: the native app is out of V1.
+2. **Deployment**: API and web to staging, then to production. No mobile build: the native app is out of scope.
 3. **Backups**: database backup tested by a restore **before** the first production release.
 4. **Rollback**: previous version of the API and the web kept; migrations reversible or compatible with the previous version.
 5. **Monitoring**: error logging, email alerts on 5xx errors with Sentry, PRD indicators followed every week.
 6. **Legal pages**: terms of use, legal notice, cookie policy and consent banner, validated by a lawyer before going live.
-7. **Hosting**: OVH France, staging and production prepared: one VPS for the API and the database, sized at first at 2 vCPU and 4 GB of RAM, to adjust with staging measurements.
+7. **Hosting**: in France, staging and production prepared: one VPS for the API and the database, sized at first at 2 vCPU and 4 GB of RAM, to adjust with staging measurements.
 
 **Checkpoints**:
 
 - All PRD acceptance criteria are verified on staging.
-- The legal pages are validated and the OVH France hosting is operational.
+- The legal pages are validated and the hosting in France is operational.
 - A rollback has been tested on staging.
 - Remaining problems are tracked as GitHub issues, with a priority label, on the project board.
 

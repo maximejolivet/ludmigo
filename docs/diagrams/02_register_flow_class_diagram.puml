@@ -1,0 +1,49 @@
+@startuml
+title Inscription : POST /api/auth/register
+' Flux d'inscription : Controller, DTO, services Symfony et Repository (inféré)
+' Sign-up flow: Controller, DTO, Symfony services and Repository (inferred)
+skinparam classAttributeIconSize 0
+
+class RegisterController <<Controller>> {
+  + __invoke(payload: RegisterRequest): JsonResponse
+}
+
+class RegisterRequest <<DTO>> {
+  + email: string
+  + password: string
+  + pseudo: string
+}
+
+class User <<Entity>> {
+  - email: string
+  - password: string
+  - pseudo: string
+  - roles: list<string>
+}
+
+class UserRepository <<Repository>>
+
+class ValidatorInterface <<Service>>
+class UserPasswordHasherInterface <<Service>>
+class EntityManagerInterface <<Service>>
+
+RegisterController ..> "1" RegisterRequest : #[MapRequestPayload]
+RegisterController ..> "1" User : new User()
+RegisterController ..> "1" ValidatorInterface : validate(User)
+RegisterController ..> "1" UserPasswordHasherInterface : hashPassword(User, password)
+RegisterController ..> "1" EntityManagerInterface : persist(), flush()
+ValidatorInterface ..> "0..*" UserRepository : UniqueEntity (email, pseudo) [inféré]
+EntityManagerInterface ..> "0..*" User : persiste
+
+note bottom of RegisterController
+  Pas de Voter ni de Message/Handler : inscription publique.
+  Le rôle reste ROLE_USER (valeur par défaut de User).
+  No Voter or Message/Handler: public sign-up.
+  The role stays ROLE_USER (default value of User).
+end note
+
+note bottom of UserRepository
+  Non appelé directement : la contrainte UniqueEntity s'appuie dessus (inféré).
+  Not called directly: the UniqueEntity constraint relies on it (inferred).
+end note
+@enduml
