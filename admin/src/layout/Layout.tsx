@@ -12,10 +12,9 @@ interface Tab {
   icon: IconName;
 }
 
-const RESOURCE_ICONS: Record<string, IconName> = { games: 'dice', users: 'users', nouveautes: 'news' };
+const RESOURCE_ICONS: Record<string, IconName> = { users: 'users' };
 
-// Onglets : accueil, puis une entrée par ressource (jeux en premier)
-// Tabs: home, then one entry per resource (games first)
+// Onglets : accueil, puis une entrée par ressource / Tabs: home, then one entry per resource
 function useTabs(): Tab[] {
   const resources = useResourceDefinitions();
   const translate = useTranslate();
@@ -23,7 +22,6 @@ function useTabs(): Tab[] {
     { to: '/', label: 'Accueil', key: '', icon: 'compass' },
     ...Object.values(resources)
       .filter((r) => r.hasList)
-      .sort((a, b) => Number(b.name === 'games') - Number(a.name === 'games'))
       .map((r) => ({
         to: `/${r.name}`,
         label: translate(`resources.${r.name}.name`, { smart_count: 2, _: r.name }),

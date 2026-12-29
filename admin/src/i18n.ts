@@ -6,20 +6,6 @@ import french from 'ra-language-french';
 const messages = {
   ...french,
   resources: {
-    games: {
-      name: 'Jeu |||| Jeux',
-      fields: {
-        name: 'Nom',
-        description: 'Description',
-        minPlayers: 'Joueurs min.',
-        maxPlayers: 'Joueurs max.',
-        durationMinutes: 'Durée (minutes)',
-        difficulty: 'Difficulté',
-        imageUrl: "URL de l'image",
-        createdAt: 'Ajouté le',
-      },
-    },
-    nouveautes: { name: 'Nouveautés' },
     users: {
       name: 'Utilisateur |||| Utilisateurs',
       fields: {
