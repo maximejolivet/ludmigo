@@ -1,0 +1,29 @@
+meta {
+  name: Export data
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/me/export
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+tests {
+  test("export contains profile and consents, no password", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body.profile).to.be.an("object");
+    expect(res.body.consents).to.be.an("array");
+    expect(res.body.profile).to.not.have.property("password");
+  });
+}
+
+docs {
+  Export RGPD des données personnelles (profil et consentements) au format JSON, en pièce jointe.
+  GDPR export of the personal data (profile and consents) as a JSON attachment.
+}

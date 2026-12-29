@@ -1,0 +1,34 @@
+meta {
+  name: Update profile
+  type: http
+  seq: 2
+}
+
+patch {
+  url: {{baseUrl}}/api/me
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "pseudo": "{{pseudo}}",
+    "city": "Lyon"
+  }
+}
+
+tests {
+  test("profile updated", function () {
+    expect(res.status).to.equal(200);
+    expect(res.body).to.not.have.property("password");
+  });
+}
+
+docs {
+  Modifie le pseudo et la ville. Un champ absent reste inchangé ; une ville vide efface la ville. Erreurs : 422 si le pseudo est déjà pris ou invalide.
+  Updates the pseudo and city. A missing field stays unchanged; an empty city clears it. Errors: 422 if the pseudo is taken or invalid.
+}
