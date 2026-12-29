@@ -2,7 +2,7 @@
     "name": "ludmigo/api",
     "description": "Ludmigo REST API (Symfony 7, API Platform, Doctrine)",
     "type": "project",
-    "license": "proprietary",
+    "license": "MIT",
     "minimum-stability": "stable",
     "prefer-stable": true,
     "require": {
