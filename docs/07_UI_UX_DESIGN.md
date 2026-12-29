@@ -120,7 +120,7 @@ Le back office propose un thème sombre, activé par la classe `.night` sur `<ht
 - **Illustrations** : les quatre pions de la charte posés sur une table de jeu, déclinés pour les états vides et l'onboarding.
 - **Visuels de jeux** : fournis par les éditeurs ou par les utilisateurs, avec une image de repli neutre.
 - **Icônes des catégories de lieux** : bar à jeux, bar et café, ludothèque, association, boutique, pour la carte et les filtres.
-- **Captures d'écran** : pour les stores iOS et Android, avec l'application native (hors V1).
+- **Captures d'écran** : pour les stores iOS et Android, avec l'application native (hors périmètre).
 - **Gabarits du back office** : web uniquement ; pas de maquette mobile pour l'administration.
 
 <br>
@@ -253,5 +253,5 @@ The back office offers a dark theme, enabled by the `.night` class on `<html>`. 
 - **Illustrations**: the four brand pawns placed on a game table, adapted for empty states and onboarding.
 - **Game visuals**: supplied by publishers or users, with a neutral fallback image.
 - **Venue category icons**: game bar, bar and café, game library, association, shop, for the map and the filters.
-- **Screenshots**: for the iOS and Android stores, with the native app (out of V1).
+- **Screenshots**: for the iOS and Android stores, with the native app (out of scope).
 - **Back office templates**: web only; no mobile mock-up for administration.

@@ -1,0 +1,91 @@
+UTILISATEUR: id_utilisateur, email, mot_de_passe, date_suppression
+JOUEUR: id_joueur, pseudonyme, civilite, nom, prenom, date_naissance, biographie, photo_profil, visible_carte
+PROFESSIONNEL: id_professionnel
+ADMINISTRATEUR: id_administrateur, droits
+VILLE: id_ville, nom_ville
+TYPOLOGIE: id_typologie, nom_typologie
+CENTRE_INTERET: id_centre_interet, nom_centre_interet
+JEU: id_jeu, nom_jeu, description_jeu, regles, lien_achat, statut_jeu, nb_joueurs_min, nb_joueurs_max, duree_minutes, difficulte, image_jeu
+PARTIE: id_partie, titre_partie, description_partie, date_heure_partie, nb_joueurs, mode_validation, adresse_domicile, statut_partie, debutants_bienvenus, lien_groupe
+MESSAGE: id_message, contenu_message, date_envoi, canal_message
+INVITATION: id_invitation, email_invite, date_invitation, statut_invitation
+AVIS_JEU: id_avis_jeu, note_jeu, commentaire_jeu, date_avis_jeu, statut_visibilite
+AVIS_ETABLISSEMENT: id_avis_etablissement, note_etablissement, commentaire_etablissement, date_avis_etablissement, reponse_etablissement, date_reponse_etablissement, statut_visibilite
+AVIS_JOUEUR: id_avis_joueur, note_joueur, commentaire_joueur, date_avis_joueur, statut_visibilite
+NOTIFICATION: id_notification, type_notification, contenu_notification, date_notification, lue
+ETABLISSEMENT: id_etablissement, nom_etablissement, adresse, siret, description_univers, latitude, longitude
+TYPE_ETABLISSEMENT: id_type, nom_type
+SERVICE: id_service, nom_service
+HORAIRE: id_horaire, jour, heure_ouverture, heure_fermeture
+PHOTO: id_photo, fichier
+EVENEMENT: id_evenement, titre_evenement, date_heure_evenement, description_evenement, regle_recurrence
+PUBLICATION: id_publication, contenu_publication, date_publication, statut_visibilite
+ARTICLE: id_article, titre_article, contenu_article, date_article
+PAGE: id_page, titre_page, contenu_page
+JOURNAL: id_journal, action, element_concerne, date_action
+CONSENTIR, 0N JOUEUR, 11 CONSENTEMENT
+CONSENTEMENT: id_consentement, type_consentement, version_texte, date_consentement, accord
+SIGNALER, 0N UTILISATEUR, 11 SIGNALEMENT
+SIGNALEMENT: id_signalement, motif_signalement, date_signalement, statut_signalement
+TRAITER, 0N ADMINISTRATEUR, 01 SIGNALEMENT
+VISER_AVIS_JEU, 0N SIGNALEMENT, 01 AVIS_JEU
+VISER_AVIS_ETABLISSEMENT, 0N SIGNALEMENT, 01 AVIS_ETABLISSEMENT
+VISER_AVIS_JOUEUR, 0N SIGNALEMENT, 01 AVIS_JOUEUR
+VISER_PARTIE, 0N SIGNALEMENT, 01 PARTIE
+VISER_JOUEUR, 0N SIGNALEMENT, 01 JOUEUR
+VISER_ETABLISSEMENT, 0N SIGNALEMENT, 01 ETABLISSEMENT
+VISER_JEU, 0N SIGNALEMENT, 01 JEU
+VISER_EVENEMENT, 0N SIGNALEMENT, 01 EVENEMENT
+HABITER, 11 JOUEUR, 0N VILLE
+PREFERER, 0N JOUEUR, 0N TYPOLOGIE
+AIMER, 0N JOUEUR, 0N JEU
+SUGGERER, 0N JOUEUR, 01 JEU
+LOCALISER, 01 PARTIE, 0N VILLE
+PARTICIPER, 0N JOUEUR, 0N PARTIE: statut_participation
+CONTENIR, 0N PARTIE, 11 MESSAGE
+ACCUEILLIR, 0N ETABLISSEMENT, 01 PARTIE
+SITUER, 11 ETABLISSEMENT, 0N VILLE
+CATEGORISER, 11 ETABLISSEMENT, 0N TYPE_ETABLISSEMENT
+PROPOSER, 0N ETABLISSEMENT, 0N SERVICE
+OUVRIR, 0N ETABLISSEMENT, 11 HORAIRE
+ILLUSTRER, 0N ETABLISSEMENT, 11 PHOTO
+DISPOSER, 0N ETABLISSEMENT, 0N JEU
+PROGRAMMER, 0N ETABLISSEMENT, 11 EVENEMENT
+PUBLIER, 0N ETABLISSEMENT, 11 PUBLICATION
+AVERTIR, 0N UTILISATEUR, 11 NOTIFICATION
+MENTIONNER, 01 ARTICLE, 0N JEU
+TRACER, 0N UTILISATEUR, 11 JOURNAL
+INTERESSER, 0N JOUEUR, 0N CENTRE_INTERET
+CLASSER, 1N JEU, 0N TYPOLOGIE
+ORGANISER, 0N UTILISATEUR, 11 PARTIE
+INCLURE, 0N PARTIE, 0N JEU
+ENVOYER, 0N UTILISATEUR, 11 MESSAGE
+LIRE, 0N UTILISATEUR, 0N MESSAGE
+LANCER, 0N PARTIE, 11 INVITATION
+RECEVOIR, 0N JOUEUR, 01 INVITATION
+DONNER, 0N JOUEUR, 11 AVIS_JEU
+EVALUER, 11 AVIS_JEU, 0N JEU
+FONDER_JEU, 0N PARTIE, 11 AVIS_JEU
+DEPOSER, 0N JOUEUR, 11 AVIS_ETABLISSEMENT
+CRITIQUER, 11 AVIS_ETABLISSEMENT, 0N ETABLISSEMENT
+FONDER_LIEU, 0N PARTIE, 11 AVIS_ETABLISSEMENT
+EMETTRE, 0N JOUEUR, 11 AVIS_JOUEUR
+NOTER, 11 AVIS_JOUEUR, 0N JOUEUR
+SUIVRE, 11 AVIS_JOUEUR, 0N PARTIE
+GERER, 0N PROFESSIONNEL, 01 ETABLISSEMENT
+REDIGER, 0N ADMINISTRATEUR, 11 ARTICLE
+ETRE_JOUEUR, 01 UTILISATEUR, 11 JOUEUR
+ETRE_PROFESSIONNEL, 01 UTILISATEUR, 11 PROFESSIONNEL
+ETRE_ADMINISTRATEUR, 01 UTILISATEUR, 11 ADMINISTRATEUR
+GENERER, 0N EVENEMENT, 01 PARTIE
+ACCOMPAGNER, 0N ARTICLE, 0N MEDIA
+MEDIA: id_media, type_media, fichier
+SUGGESTION: id_suggestion, type_suggestion, contenu_suggestion, date_suggestion, statut_suggestion
+FORMULER, 0N JOUEUR, 11 SUGGESTION
+CONCERNER_LIEU, 0N ETABLISSEMENT, 01 SUGGESTION
+CONCERNER_EVENEMENT, 0N EVENEMENT, 01 SUGGESTION
+VALIDER_SUGGESTION, 0N ADMINISTRATEUR, 01 SUGGESTION
+REVENDICATION: id_revendication, date_demande, statut_revendication
+DEMANDER, 0N UTILISATEUR, 11 REVENDICATION
+REVENDIQUER, 0N ETABLISSEMENT, 11 REVENDICATION
+VALIDER_REVENDICATION, 0N ADMINISTRATEUR, 01 REVENDICATION

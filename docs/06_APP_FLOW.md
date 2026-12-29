@@ -26,7 +26,7 @@
 | Profil | Infos personnelles, jeux favoris, rencontres passées et à venir | Utilisateur, jeux favoris, rencontres |
 | Paramètres | Compte, préférences d'email, export et suppression du compte | Utilisateur |
 | Inscription professionnelle | Créer le compte d'un lieu (gratuit au lancement) | Identifiants, informations du lieu |
-| Tableau de bord du lieu | Gérer la fiche : horaires, jeux, événements et soirées récurrentes, publications, photos, avis ; statistiques hors V1 | Lieu, événements, avis |
+| Tableau de bord du lieu | Gérer la fiche : horaires, jeux, événements et soirées récurrentes, publications, photos, avis ; statistiques hors périmètre | Lieu, événements, avis |
 | Blog et actualités | Lire les articles publiés | Articles publiés |
 | Pages éditoriales | Lire les pages « à propos » et informations pratiques | Pages éditoriales |
 | Contact | Formulaire avec choix du sujet, puis page de confirmation | Sujets : question, bug, partenariat, presse, autre |
@@ -82,7 +82,7 @@ Pour chaque action : déclencheur, validation, chargement, succès, erreur, écr
 | Inscription | Bouton « Créer mon compte » | Email valide, mot de passe ≥ 12 caractères | Bouton désactivé | Connecté | Email déjà utilisé, champ invalide | Accueil |
 | Connexion | Bouton « Se connecter » | Email et mot de passe renseignés | Bouton désactivé | Connecté | « Identifiants incorrects » | Écran précédent ou Accueil |
 | Réinitialiser le mot de passe | Lien « Mot de passe oublié » | Email valide | Bouton désactivé | « Email envoyé » (message neutre) | Erreur réseau | Connexion |
-| Publier un avis | Bouton « Donner un avis » | Participation acceptée, une seule fois par jeu ou lieu | Bouton désactivé | Avis affiché | « Avis impossible sans participation » | Fiche |
+| Publier un avis | Bouton « Donner un avis » | Participation acceptée à la rencontre, une seule fois par jeu et par rencontre (et une fois par lieu et par rencontre) | Bouton désactivé | Avis affiché | « Avis impossible sans participation » | Fiche |
 | Publier un événement (lieu) | Bouton « Publier » | Titre, date future | Bouton désactivé | Événement visible sur la fiche du lieu | Champs en erreur | Tableau de bord |
 | Programmer une soirée récurrente (lieu) | Bouton « Publier » | Titre, date future, règle de répétition valide | Bouton désactivé | Chaque occurrence visible comme une rencontre | Champs en erreur | Tableau de bord |
 | Envoyer le formulaire de contact | Bouton « Envoyer » | Sujet, nom, email, message | Bouton désactivé | Page de confirmation | Champs en erreur | Confirmation |
@@ -154,7 +154,7 @@ Pour chaque action : déclencheur, validation, chargement, succès, erreur, écr
 | Profile | Personal info, favourite games, past and upcoming meetups | User, favourite games, meetups |
 | Settings | Account, email preferences, account export and deletion | User |
 | Professional sign-up | Create a venue's account (free at launch) | Credentials, venue information |
-| Venue dashboard | Manage the page: hours, games, events and recurring evenings, posts, photos, reviews; statistics out of V1 | Venue, events, reviews |
+| Venue dashboard | Manage the page: hours, games, events and recurring evenings, posts, photos, reviews; statistics out of scope | Venue, events, reviews |
 | Blog and news | Read published articles | Published articles |
 | Editorial pages | Read the "about" and practical information pages | Editorial pages |
 | Contact | Form with a choice of subject, then a confirmation page | Subjects: question, bug, partnership, press, other |
@@ -210,7 +210,7 @@ For each action: trigger, validation, loading, success, error, next screen.
 | Sign-up | "Create my account" button | Valid email, password ≥ 12 characters | Button disabled | Signed in | Email already used, invalid field | Home |
 | Sign-in | "Sign in" button | Email and password filled in | Button disabled | Signed in | "Incorrect credentials" | Previous screen or Home |
 | Reset the password | "Forgot password" link | Valid email | Button disabled | "Email sent" (neutral message) | Network error | Sign-in |
-| Publish a review | "Leave a review" button | Accepted participation, once per game or venue | Button disabled | Review displayed | "Review impossible without participation" | Page |
+| Publish a review | "Leave a review" button | Accepted participation in the meetup, once per game and per meetup (and once per venue and per meetup) | Button disabled | Review displayed | "Review impossible without participation" | Page |
 | Publish an event (venue) | "Publish" button | Title, future date | Button disabled | Event visible on the venue page | Fields in error | Dashboard |
 | Schedule a recurring evening (venue) | "Publish" button | Title, future date, valid repetition rule | Button disabled | Each occurrence visible as a meetup | Fields in error | Dashboard |
 | Send the contact form | "Send" button | Subject, name, email, message | Button disabled | Confirmation page | Fields in error | Confirmation |

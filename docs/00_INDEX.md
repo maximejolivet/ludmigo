@@ -7,7 +7,7 @@ Ce dossier contient les documents de conception de Ludmigo. Chaque document cont
 | N° | Document | Contenu |
 | --- | --- | --- |
 | 01 | Brief projet | Le contexte : problème, utilisateurs, objectif, périmètre, contraintes, risques et questions ouvertes. |
-| 02 | PRD | Les exigences produit : utilisateurs cibles, marché, fonctionnalités, versions et critères d'acceptation. |
+| 02 | PRD | Les exigences produit : utilisateurs cibles, marché, fonctionnalités, priorités et critères d'acceptation. |
 | 03 | Architecture | Comment les parties s'assemblent : `api/`, `web/`, `admin/`, `mobile/`, `packages/` et les services externes. |
 | 04 | TRD | Les choix techniques : plateformes, hébergement, base de données, sécurité et environnements. |
 | 05 | Schéma du backend | Les entités, leurs champs, leurs relations et les règles d'autorisation. |
@@ -16,6 +16,7 @@ Ce dossier contient les documents de conception de Ludmigo. Chaque document cont
 | 08 | Epics et user stories | Les epics et leurs stories, avec leurs identifiants `E<epic>-S<story>`. |
 | 09 | Plan d'implémentation | L'ordre de construction, étape par étape, avec les points de contrôle. |
 | 10 | Kanban | La circulation du travail : colonnes, limites, définitions de prêt et de terminé. |
+| 11 | MCD | Le modèle conceptuel de données (Mocodo), son dictionnaire et le modèle logique : la source du schéma du backend (05). |
 
 ## Enchaînement des documents
 
@@ -93,7 +94,7 @@ This folder holds the Ludmigo design documents. Each document contains the Frenc
 | No. | Document | Contents |
 | --- | --- | --- |
 | 01 | Project brief | The context: problem, users, goal, scope, constraints, risks and open questions. |
-| 02 | PRD | The product requirements: target users, market, features, versions and acceptance criteria. |
+| 02 | PRD | The product requirements: target users, market, features, priorities and acceptance criteria. |
 | 03 | Architecture | How the parts fit together: `api/`, `web/`, `admin/`, `mobile/`, `packages/` and the external services. |
 | 04 | TRD | The technical choices: platforms, hosting, database, security and environments. |
 | 05 | Backend schema | The entities, their fields, their relations and the authorisation rules. |
@@ -102,6 +103,7 @@ This folder holds the Ludmigo design documents. Each document contains the Frenc
 | 08 | Epics and user stories | The epics and their stories, with their `E<epic>-S<story>` identifiers. |
 | 09 | Implementation plan | The build order, step by step, with checkpoints. |
 | 10 | Kanban | How work flows: columns, limits, definitions of ready and done. |
+| 11 | MCD | The conceptual data model (Mocodo), its data dictionary and the logical model: the source of the backend schema (05). |
 
 ## How the documents fit together
 

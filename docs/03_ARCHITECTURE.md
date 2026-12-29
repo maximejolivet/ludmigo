@@ -4,8 +4,8 @@
 
 ```
 [web React]  ──┐
-               ├── API REST (Symfony 7, API Platform) ── MariaDB / PostgreSQL
-[mobile RN, hors V1]  ──┘
+               ├── API REST (Symfony 7, API Platform) ── PostgreSQL
+[mobile RN, hors périmètre]  ──┘
                           └── services externes (email, push, géocodage)
 ```
 
@@ -13,11 +13,11 @@ Ludmigo est un monorepo composé de cinq parties :
 
 | Dossier | Rôle | Stack |
 | --- | --- | --- |
-| `api/` | Source de vérité métier : API REST, règles, persistance | Symfony 7, PHP 8.5, API Platform, Doctrine, MariaDB / PostgreSQL |
-| `web/` | Application navigateur | React 19, Vite, React Router, TypeScript |
+| `api/` | Source de vérité métier : API REST, règles, persistance | Symfony 7, PHP 8.5, API Platform, Doctrine, PostgreSQL |
+| `web/` | Application navigateur et pages publiques | Twig, React 19, Vite, React Router, TypeScript |
 | `admin/` | Back office (réservé à `ROLE_ADMIN`) | React 19, Vite, API Platform Admin, TypeScript |
-| `mobile/` | Application iOS et Android (hors V1, squelette seulement) | React Native 0.88, Expo, TypeScript |
-| `packages/` | Types et client API partagés entre web et mobile | TypeScript |
+| `mobile/` | Application iOS et Android (hors périmètre, squelette seulement) | React Native 0.88, Expo, TypeScript |
+| `packages/` | Types, client API, hooks, validation, design tokens et utilitaires partagés entre web et mobile | TypeScript, npm workspaces |
 
 **Règle** : la logique métier ne vit que dans `api/`. Le web et le mobile affichent des données et envoient des actions utilisateur. Toute modification de l'API met à jour les types dans `packages/`.
 
@@ -33,7 +33,7 @@ Couches. Les ressources `Game` et `User`, l'authentification JWT et la commande 
 
 ## Données
 
-Entités : `User`, `Game`, `Category`, `GameCategory`, `Place`, `Meetup`, `MeetupParticipation`, `Review`, `Notification`, `PlaceOpeningHour`, `Report`, `PushSubscription`, `FavoriteGame`, les entités des lieux (`PlaceGame`, `PlaceEvent`, `PlacePost`, `PlacePhoto`), le contenu (`Article`, `EditorialPage`), le contact (`ContactMessage`), l'audit (`AuditLog`) et les consentements (`Consent`). Les entités gardées pour plus tard, hors V1, sont `CollectionItem`, `GroupMessage`, `GamificationTask`, `PointEvent` et `Reward`.
+Entités : le détail (noms, champs, relations) est dans `05_BACKEND_SCHEMA.md`, section « Entités ». Les entités hors périmètre (collection personnelle, gamification) et le formulaire de contact ne figurent pas dans ce schéma.
 
 - Les migrations se créent avec `php bin/console make:migration` et se relisent avant chaque commit.
 - Une colonne n'est jamais supprimée dans la même migration que le code qui cesse de l'utiliser : le code change d'abord, la colonne est supprimée dans une migration ultérieure.
@@ -41,8 +41,8 @@ Entités : `User`, `Game`, `Category`, `GameCategory`, `Place`, `Meetup`, `Meetu
 
 ## Clients
 
-- **Web et mobile** appellent les mêmes endpoints. Chaque client a son interface, adaptée à sa plateforme. Le code partagé se limite aux types et au client API de `packages/`.
-- **Navigation** : les routes web suivent les écrans de l'application avec React Router.
+- **Web et mobile** appellent les mêmes endpoints. Chaque client a son interface, adaptée à sa plateforme. Le code partagé se limite aux paquets de `packages/` (types, client API, hooks, validation, design tokens, utilitaires).
+- **Navigation** : les pages publiques sont rendues en Twig pour l'indexation ; l'espace connecté suit les écrans de l'application avec React Router.
 - **Back office** : application web séparée (`admin/`, API Platform Admin) réservée à `ROLE_ADMIN`, qui consomme la même API et se connecte avec le même JWT, pour le catalogue, les articles, les pages éditoriales, la modération, les comptes administrateurs et le journal d'audit.
 
 ## Sécurité
@@ -63,18 +63,18 @@ Entités : `User`, `Game`, `Category`, `GameCategory`, `Place`, `Meetup`, `Meetu
 | Notifications web push (PWA) | Notifications dans le navigateur ou la PWA installée | Prévu (étape 4, P1) |
 | Email transactionnel | Réinitialisation du mot de passe, notifications | Fournisseur européen (ex. Brevo) |
 | Géocodage et distance | Adresses des lieux, recherche près de chez moi | OpenStreetMap (Nominatim) |
-| Stockage de fichiers | Photos des jeux et des lieux | Stockage objet compatible S3 (ex. OVH Object Storage) |
+| Stockage de fichiers | Photos des jeux et des lieux | Stockage objet compatible S3 |
 | Analyse d'audience | Matomo ou Plausible (sans consentement) et Search Console | Prévu (étape 5) |
 | Affiliation boutique de jeux de société | Liens vers les fiches produits, suivi des clics | Prévu (étape 4) |
-| Paiement (évolution) | Abonnements professionnels et chèque cadeau, hors V1 | Stripe, branché avec les abonnements |
+| Paiement (évolution) | Abonnements professionnels et chèque cadeau, P2 | Stripe, branché avec les abonnements |
 
 ## Environnements
 
 | Environnement | Contenu | Statut |
 | --- | --- | --- |
-| Local | Docker Compose (MariaDB ou PostgreSQL), serveurs de dev web, mobile et API | Mis en place à l'étape 1 |
-| Préproduction | Mêmes services que la production, comptes de test par rôle | À mettre en place (Vercel pour le web, OVH France pour l'API) |
-| Production | API et web ; hébergement OVH France (prévu) | À mettre en place avant la mise en production |
+| Local | Docker Compose (PostgreSQL), serveurs de dev web, mobile et API | Mis en place à l'étape 1 |
+| Préproduction | Mêmes services que la production, comptes de test par rôle | À mettre en place (hébergement en France pour l'API et le web) |
+| Production | API et web ; hébergement en France (prévu) | À mettre en place avant la mise en production |
 
 ## Contrôles qualité
 
@@ -84,11 +84,14 @@ Chaque pull request vers `develop` lance les contrôles des parties touchées : 
 
 - **CMS** : pas de CMS externe (WordPress ou Drupal). Les articles, actualités et pages éditoriales sont gérés dans l'application, via le back office, et stockés par l'API. Raison : une seule logique métier et un seul socle d'authentification.
 - **Inscription professionnelle** : gratuite au lancement ; les abonnements sont une évolution.
-- **Hébergement de l'API et de la base** : OVH France (prévu), un VPS dimensionné au départ à 2 vCPU et 4 Go de RAM.
-- **Cartographie** : OpenStreetMap (Leaflet, Nominatim), sans coût à la requête contrairement à Google Maps.
+- **Hébergement de l'API et de la base** : en France (prévu), un VPS dimensionné au départ à 2 vCPU et 4 Go de RAM.
+- **Cartographie** : OpenStreetMap (Leaflet, Nominatim), sans coût à la requête.
 - **Authentification** : JWT seul (email et mot de passe) ; un fournisseur externe pourra s'ajouter plus tard.
-- **Stockage des photos** : stockage objet compatible S3 (ex. OVH Object Storage).
+- **Stockage des photos** : stockage objet compatible S3.
 - **Paiement** : Stripe, pour la phase des abonnements. Aucun paquet de paiement n'est ajouté avant cette phase, et il est alors validé avec le porteur du projet.
+- **Base de données** : PostgreSQL uniquement. MariaDB est retiré lors de la migration.
+- **Monorepo** : `web/`, `admin/`, `mobile/`, `api/` et `packages/`, gérés avec npm workspaces.
+- **Rendu web** : Twig pour les pages publiques ; React pour les interactions et l'espace connecté.
 
 <br>
 
@@ -104,8 +107,8 @@ Chaque pull request vers `develop` lance les contrôles des parties touchées : 
 
 ```
 [React web]  ──┐
-               ├── REST API (Symfony 7, API Platform) ── MariaDB / PostgreSQL
-[RN mobile, out of V1]  ──┘
+               ├── REST API (Symfony 7, API Platform) ── PostgreSQL
+[RN mobile, out of scope]  ──┘
                           └── external services (email, push, geocoding)
 ```
 
@@ -113,11 +116,11 @@ Ludmigo is a monorepo made of five parts:
 
 | Folder | Role | Stack |
 | --- | --- | --- |
-| `api/` | Business source of truth: REST API, rules, persistence | Symfony 7, PHP 8.5, API Platform, Doctrine, MariaDB / PostgreSQL |
-| `web/` | Browser application | React 19, Vite, React Router, TypeScript |
+| `api/` | Business source of truth: REST API, rules, persistence | Symfony 7, PHP 8.5, API Platform, Doctrine, PostgreSQL |
+| `web/` | Browser application and public pages | Twig, React 19, Vite, React Router, TypeScript |
 | `admin/` | Back office (reserved for `ROLE_ADMIN`) | React 19, Vite, API Platform Admin, TypeScript |
-| `mobile/` | iOS and Android app (out of V1, skeleton only) | React Native 0.88, Expo, TypeScript |
-| `packages/` | Types and API client shared between web and mobile | TypeScript |
+| `mobile/` | iOS and Android app (out of scope, skeleton only) | React Native 0.88, Expo, TypeScript |
+| `packages/` | Types, API client, hooks, validation, design tokens and utilities shared between web and mobile | TypeScript, npm workspaces |
 
 **Rule**: business logic lives only in `api/`. Web and mobile display data and send user actions. Any API change updates the types in `packages/`.
 
@@ -133,7 +136,7 @@ Layers. The `Game` and `User` resources, JWT authentication and the `app:user:pr
 
 ## Data
 
-Entities: `User`, `Game`, `Category`, `GameCategory`, `Place`, `Meetup`, `MeetupParticipation`, `Review`, `Notification`, `PlaceOpeningHour`, `Report`, `PushSubscription`, `FavoriteGame`, the venue entities (`PlaceGame`, `PlaceEvent`, `PlacePost`, `PlacePhoto`), content (`Article`, `EditorialPage`), contact (`ContactMessage`), audit (`AuditLog`) and consents (`Consent`). The entities kept for later, out of V1, are `CollectionItem`, `GroupMessage`, `GamificationTask`, `PointEvent` and `Reward`.
+Entities: the details (names, fields, relations) are in `05_BACKEND_SCHEMA.md`, section "Entities". The out-of-scope entities (personal collection, gamification) and the contact form are not in this schema.
 
 - Migrations are created with `php bin/console make:migration` and reviewed before every commit.
 - A column is never dropped in the same migration as the code that stops using it: the code changes first, the column is dropped in a later migration.
@@ -141,8 +144,8 @@ Entities: `User`, `Game`, `Category`, `GameCategory`, `Place`, `Meetup`, `Meetup
 
 ## Clients
 
-- **Web and mobile** call the same endpoints. Each client has its own interface, adapted to its platform. Shared code is limited to the types and the API client in `packages/`.
-- **Navigation**: the web routes follow the application screens with React Router.
+- **Web and mobile** call the same endpoints. Each client has its own interface, adapted to its platform. Shared code is limited to the `packages/` packages (types, API client, hooks, validation, design tokens, utilities).
+- **Navigation**: public pages are rendered in Twig for indexing; the logged-in area follows the application screens with React Router.
 - **Back office**: a separate web application (`admin/`, API Platform Admin) reserved for `ROLE_ADMIN`, which consumes the same API and signs in with the same JWT, for the catalogue, articles, editorial pages, moderation, administrator accounts and the audit log.
 
 ## Security
@@ -163,18 +166,18 @@ Entities: `User`, `Game`, `Category`, `GameCategory`, `Place`, `Meetup`, `Meetup
 | Web push notifications (PWA) | Notifications in the browser or the installed PWA | Planned (step 4, P1) |
 | Transactional email | Password reset, notifications | European provider (e.g. Brevo) |
 | Geocoding and distance | Venue addresses, "near me" search | OpenStreetMap (Nominatim) |
-| File storage | Game and venue photos | S3-compatible object storage (e.g. OVH Object Storage) |
+| File storage | Game and venue photos | S3-compatible object storage |
 | Analytics | Matomo or Plausible (no consent needed) and Search Console | Planned (step 5) |
 | Board game shop affiliation | Links to product pages, click tracking | Planned (step 4) |
-| Payment (evolution) | Professional subscriptions and gift card, out of V1 | Stripe, plugged in with the subscriptions |
+| Payment (evolution) | Professional subscriptions and gift card, P2 | Stripe, plugged in with the subscriptions |
 
 ## Environments
 
 | Environment | Contents | Status |
 | --- | --- | --- |
-| Local | Docker Compose (MariaDB or PostgreSQL), web, mobile and API dev servers | Set up in step 1 |
-| Staging | Same services as production, test accounts per role | To set up (Vercel for the web, OVH France for the API) |
-| Production | API and web; OVH France hosting (planned) | To set up before going live |
+| Local | Docker Compose (PostgreSQL), web, mobile and API dev servers | Set up in step 1 |
+| Staging | Same services as production, test accounts per role | To set up (hosting in France for the API and the web) |
+| Production | API and web; hosting in France (planned) | To set up before going live |
 
 ## Quality checks
 
@@ -184,8 +187,11 @@ Every pull request to `develop` runs the checks for the parts it touches: PHP-CS
 
 - **CMS**: no external CMS (WordPress or Drupal). Articles, news and editorial pages are managed in the application, through the back office, and stored by the API. Reason: one business logic and one authentication base.
 - **Professional sign-up**: free at launch; subscriptions are an evolution.
-- **API and database hosting**: OVH France (planned), a VPS sized at first at 2 vCPU and 4 GB of RAM.
-- **Mapping**: OpenStreetMap (Leaflet, Nominatim), with no per-request cost unlike Google Maps.
+- **API and database hosting**: in France (planned), a VPS sized at first at 2 vCPU and 4 GB of RAM.
+- **Mapping**: OpenStreetMap (Leaflet, Nominatim), with no per-request cost.
 - **Authentication**: JWT only (email and password); an external provider may be added later.
-- **Photo storage**: S3-compatible object storage (e.g. OVH Object Storage).
+- **Photo storage**: S3-compatible object storage.
 - **Payment**: Stripe, for the subscription phase. No payment package is added before that phase, and it is then validated with the project owner.
+- **Database**: PostgreSQL only. MariaDB is removed during the migration.
+- **Monorepo**: `web/`, `admin/`, `mobile/`, `api/` and `packages/`, managed with npm workspaces.
+- **Web rendering**: Twig for public pages; React for interactions and the logged-in area.
