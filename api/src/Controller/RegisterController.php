@@ -49,6 +49,7 @@ final class RegisterController
         // Preuve RGPD et choix newsletter, chacun avec la version du texte / GDPR proof and newsletter choice, each with the text version
         $em->persist(new Consent($user, ConsentType::Rgpd, $payload->acceptTerms));
         $em->persist(new Consent($user, ConsentType::Newsletter, $payload->acceptNewsletter));
+        $em->persist(new Consent($user, ConsentType::Age, $payload->acceptAge));
         $em->flush();
 
         // Le compte ne s'ouvre qu'après le code reçu par email / The account opens only after the code received by email

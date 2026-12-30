@@ -37,9 +37,9 @@ final class WelcomeEmailTest extends WebTestCase
     {
         $this->client->request('POST', '/api/auth/register', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode([
             'email' => 'ada@example.com',
-            'password' => 'correct-horse-1',
+            'password' => 'Correct-horse-1',
             'pseudo' => 'ada',
-            'acceptTerms' => true,
+            'acceptTerms' => true, 'acceptAge' => true,
             'acceptNewsletter' => $newsletter,
         ], \JSON_THROW_ON_ERROR));
         $this->assertResponseStatusCodeSame(201);
@@ -79,7 +79,7 @@ final class WelcomeEmailTest extends WebTestCase
         $body = (string) $message->getTextBody();
         $this->assertStringContainsString('Vous avez choisi de recevoir la newsletter.', $body);
         $this->assertStringContainsString('You chose to receive the newsletter.', $body);
-        $this->assertStringNotContainsString('correct-horse-1', $body);
+        $this->assertStringNotContainsString('Correct-horse-1', $body);
     }
 
     // Sans newsletter, le texte le dit clairement

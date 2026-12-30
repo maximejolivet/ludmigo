@@ -15,7 +15,7 @@ final class AuthTest extends WebTestCase
     use EmailCodeSignInTrait;
     use \Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
 
-    private const PASSWORD = 'correct-horse-1';
+    private const PASSWORD = 'Correct-horse-1';
 
     private KernelBrowser $client;
 
@@ -42,7 +42,7 @@ final class AuthTest extends WebTestCase
 
     private function register(string $email = 'ada@example.com', string $pseudo = 'ada'): void
     {
-        $this->post('/api/auth/register', ['email' => $email, 'password' => self::PASSWORD, 'pseudo' => $pseudo, 'acceptTerms' => true]);
+        $this->post('/api/auth/register', ['email' => $email, 'password' => self::PASSWORD, 'pseudo' => $pseudo, 'acceptTerms' => true, 'acceptAge' => true]);
     }
 
     // Sans acceptation des CGU, pas de compte / Without accepting the terms, no account
@@ -55,12 +55,13 @@ final class AuthTest extends WebTestCase
     // Preuve RGPD et choix newsletter enregistrés, avec la version du texte / GDPR proof and newsletter choice recorded, with the text version
     public function testRegisterRecordsConsents(): void
     {
-        $this->post('/api/auth/register', ['email' => 'ada@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada', 'acceptTerms' => true]);
+        $this->post('/api/auth/register', ['email' => 'ada@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada', 'acceptTerms' => true, 'acceptAge' => true]);
         $this->assertResponseStatusCodeSame(201);
 
         $rows = static::getContainer()->get(EntityManagerInterface::class)->getConnection()
             ->fetchAllAssociative('SELECT type, accepted, terms_version FROM consent ORDER BY type');
         $this->assertSame([
+            ['type' => 'age', 'accepted' => 1, 'terms_version' => '2026-12-26'],
             ['type' => 'newsletter', 'accepted' => 0, 'terms_version' => '2026-12-26'],
             ['type' => 'rgpd', 'accepted' => 1, 'terms_version' => '2026-12-26'],
         ], $rows);
@@ -78,14 +79,30 @@ final class AuthTest extends WebTestCase
         $this->assertArrayNotHasKey('password', $body);
     }
 
+    // Sans case d'âge cochée (15 ans ou accord parental), pas de compte
+    // Without the age box ticked (15 or older, or parental consent), no account
+    public function testRegisterRequiresAgeConfirmation(): void
+    {
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada', 'acceptTerms' => true, 'acceptAge' => false]);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    // Le mot de passe doit avoir une majuscule, une minuscule et un caractère spécial
+    // The password must have an uppercase letter, a lowercase letter and a special character
+    public function testRegisterRejectsPasswordWithoutSpecialCharacter(): void
+    {
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'Correct1horse', 'pseudo' => 'ada', 'acceptTerms' => true, 'acceptAge' => true]);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
     // Le mot de passe est refusé s'il est trop court ou sans chiffre
     // The password is rejected when too short or without a digit
     public function testRegisterRejectsWeakPassword(): void
     {
-        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'short1', 'pseudo' => 'ada', 'acceptTerms' => true]);
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'short1', 'pseudo' => 'ada', 'acceptTerms' => true, 'acceptAge' => true]);
         $this->assertResponseStatusCodeSame(422);
 
-        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'only-letters-here', 'pseudo' => 'ada', 'acceptTerms' => true]);
+        $this->post('/api/auth/register', ['email' => 'a@example.com', 'password' => 'only-letters-here', 'pseudo' => 'ada', 'acceptTerms' => true, 'acceptAge' => true]);
         $this->assertResponseStatusCodeSame(422);
     }
 

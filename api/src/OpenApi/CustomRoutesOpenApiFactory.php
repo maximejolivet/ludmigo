@@ -42,7 +42,7 @@ final class CustomRoutesOpenApiFactory implements OpenApiFactoryInterface
             'Auth',
             'Créer un compte / Create an account',
             self::NO_AUTH,
-            $this->body(['email', 'password', 'pseudo', 'acceptTerms'], ['email' => 'string', 'password' => 'string', 'pseudo' => 'string', 'acceptTerms' => 'boolean', 'acceptNewsletter' => 'boolean']),
+            $this->body(['email', 'password', 'pseudo', 'acceptTerms', 'acceptAge'], ['email' => 'string', 'password' => 'string', 'pseudo' => 'string', 'acceptTerms' => 'boolean', 'acceptAge' => 'boolean', 'acceptNewsletter' => 'boolean']),
             ['201' => 'Compte créé, code envoyé par email (à valider via /api/auth/code/verify) / Account created, code sent by email (validate via /api/auth/code/verify)', '422' => 'Violations / Violations']
         )));
 

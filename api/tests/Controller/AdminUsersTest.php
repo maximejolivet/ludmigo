@@ -29,9 +29,9 @@ final class AdminUsersTest extends WebTestCase
     private function tokenFor(string $email, string $pseudo): string
     {
         $json = ['CONTENT_TYPE' => 'application/json'];
-        $this->client->request('POST', '/api/auth/register', server: $json, content: json_encode(['email' => $email, 'password' => 'correct-horse-1', 'pseudo' => $pseudo, 'acceptTerms' => true], \JSON_THROW_ON_ERROR));
+        $this->client->request('POST', '/api/auth/register', server: $json, content: json_encode(['email' => $email, 'password' => 'Correct-horse-1', 'pseudo' => $pseudo, 'acceptTerms' => true, 'acceptAge' => true], \JSON_THROW_ON_ERROR));
 
-        return $this->signInWithEmailCode($email, 'correct-horse-1')['token'];
+        return $this->signInWithEmailCode($email, 'Correct-horse-1')['token'];
     }
 
     private function promote(string $email): void
@@ -67,7 +67,7 @@ final class AdminUsersTest extends WebTestCase
         $this->promote('boss@example.com');
         // Le rôle est lu en base à chaque requête : on se reconnecte pour obtenir un jeton frais
         // The role is read from the database on each request: sign in again for a fresh token
-        $token = $this->signInWithEmailCode('boss@example.com', 'correct-horse-1')['token'];
+        $token = $this->signInWithEmailCode('boss@example.com', 'Correct-horse-1')['token'];
 
         $this->client->request('GET', '/api/users', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'HTTP_ACCEPT' => 'application/ld+json']);
 
@@ -87,7 +87,7 @@ final class AdminUsersTest extends WebTestCase
         $this->promote('boss@example.com');
         static::getContainer()->get(EntityManagerInterface::class)->getConnection()
             ->executeStatement('UPDATE user SET deleted_at = NOW() WHERE email = ?', ['gone@example.com']);
-        $token = $this->signInWithEmailCode('boss@example.com', 'correct-horse-1')['token'];
+        $token = $this->signInWithEmailCode('boss@example.com', 'Correct-horse-1')['token'];
         $server = ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'HTTP_ACCEPT' => 'application/ld+json'];
 
         $this->client->request('GET', '/api/users', server: $server);
