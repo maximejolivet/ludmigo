@@ -163,3 +163,19 @@ export async function exportData(): Promise<string> {
   if (!response.ok) throw new AuthError(response.status);
   return response.text();
 }
+
+// Déconnexion : révoque le refresh token côté serveur, puis efface la session locale.
+// L'échec réseau n'empêche pas la déconnexion locale.
+// Sign-out: revokes the refresh token on the server, then clears the local session.
+// A network failure does not prevent the local sign-out.
+export async function endSession(): Promise<void> {
+  const refresh = window.localStorage.getItem(REFRESH_KEY);
+  if (refresh) {
+    await fetch(`${API_URL}/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refresh }),
+    }).catch(() => undefined);
+  }
+  signOut();
+}

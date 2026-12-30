@@ -289,9 +289,14 @@ export function AccountPage() {
     <main className="mx-auto flex max-w-md flex-col gap-6 bg-canvas p-4">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-fg">Mon compte</h1>
-        <Link className="text-sm text-link-text underline" to="/explorer">
-          Explorer
-        </Link>
+        <nav className="flex gap-4 text-sm">
+          <Link className="text-link-text underline" to="/explorer">
+            Explorer
+          </Link>
+          <Link className="text-link-text underline" to="/deconnexion">
+            Se déconnecter
+          </Link>
+        </nav>
       </header>
       <ProfileSection profile={profile} onSaved={setProfile} />
       <PasswordSection
