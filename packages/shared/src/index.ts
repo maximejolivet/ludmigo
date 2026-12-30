@@ -54,3 +54,11 @@ export interface PasswordChange {
 export interface AccountDelete {
   password: string;
 }
+
+// Double vérification : code à 6 chiffres reçu par email / Double verification: 6-digit code received by email
+export const EMAIL_CODE_LENGTH = 6;
+
+export interface EmailCodeVerify {
+  email: string;
+  code: string;
+}

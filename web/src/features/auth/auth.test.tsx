@@ -21,6 +21,21 @@ function renderAt(path: string) {
   );
 }
 
+// Réponses successives : une par appel, dans l'ordre / Successive responses: one per call, in order
+function mockFetchSequence(replies: Array<[number, unknown?]>) {
+  let index = 0;
+  const fetchMock = vi.fn(async () => {
+    const [status, body = null] = replies[Math.min(index++, replies.length - 1)];
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => body,
+    } as unknown as Response;
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
+
 function mockFetch(status: number, body: unknown = null) {
   const response = {
     ok: status >= 200 && status < 300,
@@ -69,8 +84,8 @@ describe('inscription / sign-up', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('vérifiez le pseudo');
   });
 
-  it('envoie l\'inscription puis renvoie vers la connexion', async () => {
-    const fetchMock = mockFetch(201, { id: '1', email: 'ada@example.com', pseudo: 'ada' });
+  it('envoie l\'inscription puis demande le code reçu par email', async () => {
+    const fetchMock = mockFetch(201, { id: '1', email: 'ada@example.com', pseudo: 'ada', verification: 'email_code' });
     renderAt('/inscription');
 
     fireEvent.change(screen.getByLabelText('Adresse email'), { target: { value: 'ada@example.com' } });
@@ -79,8 +94,8 @@ describe('inscription / sign-up', () => {
     fireEvent.click(screen.getByLabelText(/J'accepte les conditions/));
     fireEvent.click(screen.getByRole('button', { name: 'Créer mon compte' }));
 
-    await waitFor(() => expect((screen.getByTestId('location')).textContent).toContain('/connexion'));
-    expect(screen.getByText('Compte créé. Connectez-vous pour continuer.')).toBeTruthy();
+    expect(await screen.findByLabelText('Code de vérification')).toBeTruthy();
+    expect(screen.getByText(/ada@example.com/)).toBeTruthy();
     expect(fetchMock).toHaveBeenCalledWith(
       expect.stringContaining('/auth/register'),
       expect.objectContaining({ method: 'POST' }),
@@ -101,17 +116,45 @@ describe('connexion / sign-in', () => {
     expect(window.localStorage.getItem('ludmigo_token')).toBeNull();
   });
 
-  it('garde la session et ouvre l\'exploration', async () => {
-    mockFetch(200, { token: 'jwt', refresh_token: 'refresh' });
+  it('demande le code après le mot de passe, sans ouvrir la session', async () => {
+    mockFetchSequence([[202, { status: 'code_sent' }]]);
     renderAt('/connexion');
 
     fireEvent.change(screen.getByLabelText('Adresse email'), { target: { value: 'ada@example.com' } });
     fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'correct-horse-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
 
+    expect(await screen.findByLabelText('Code de vérification')).toBeTruthy();
+    expect(window.localStorage.getItem('ludmigo_token')).toBeNull();
+  });
+
+  it('garde la session et ouvre l\'exploration une fois le code valide', async () => {
+    mockFetchSequence([[202, { status: 'code_sent' }], [200, { token: 'jwt', refresh_token: 'refresh' }]]);
+    renderAt('/connexion');
+
+    fireEvent.change(screen.getByLabelText('Adresse email'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'correct-horse-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+    fireEvent.change(await screen.findByLabelText('Code de vérification'), { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Valider le code' }));
+
     expect(await screen.findByText('Explorer')).toBeTruthy();
     expect(window.localStorage.getItem('ludmigo_token')).toBe('jwt');
     expect(window.localStorage.getItem('ludmigo_refresh_token')).toBe('refresh');
+  });
+
+  it('refuse un code faux et reste sur la saisie', async () => {
+    mockFetchSequence([[202, { status: 'code_sent' }], [422, { violations: [{ propertyPath: 'code', message: 'x' }] }]]);
+    renderAt('/connexion');
+
+    fireEvent.change(screen.getByLabelText('Adresse email'), { target: { value: 'ada@example.com' } });
+    fireEvent.change(screen.getByLabelText('Mot de passe'), { target: { value: 'correct-horse-1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Se connecter' }));
+    fireEvent.change(await screen.findByLabelText('Code de vérification'), { target: { value: '000000' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Valider le code' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Code invalide ou expiré.');
+    expect(window.localStorage.getItem('ludmigo_token')).toBeNull();
   });
 });
 

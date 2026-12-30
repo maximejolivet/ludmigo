@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { isValidPassword, PASSWORD_MIN_LENGTH } from '@ludmigo/shared';
 import { AuthError, register } from './api';
 import { AuthLayout, Field, INPUT, SUBMIT } from './AuthLayout';
+import { CodeStep } from './CodeStep';
 
 // Libellés français des champs renvoyés par l'API en cas d'erreur
 // French labels for the fields the API reports on error
@@ -27,6 +28,8 @@ export function SignUpPage() {
   const [acceptNewsletter, setAcceptNewsletter] = useState(false);
   const [sending, setSending] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  // Adresse qui doit valider son code après l'inscription / Address that must validate its code after sign-up
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const valid = EMAIL_PATTERN.test(email) && isValidPassword(password) && PSEUDO_PATTERN.test(pseudo) && acceptTerms;
 
@@ -37,7 +40,7 @@ export function SignUpPage() {
     setServerError(null);
     try {
       await register({ email, password, pseudo, acceptTerms, acceptNewsletter });
-      navigate('/connexion', { state: { registered: true } });
+      setPendingEmail(email);
     } catch (error) {
       const violations = error instanceof AuthError ? error.violations : [];
       setServerError(
@@ -50,6 +53,14 @@ export function SignUpPage() {
     } finally {
       setSending(false);
     }
+  }
+
+  if (pendingEmail !== null) {
+    return (
+      <AuthLayout title="Vérifiez votre email">
+        <CodeStep email={pendingEmail} onVerified={() => navigate('/explorer')} onBack={() => navigate('/connexion')} />
+      </AuthLayout>
+    );
   }
 
   return (

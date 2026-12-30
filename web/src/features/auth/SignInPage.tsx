@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { AuthError, signIn } from './api';
 import { AuthLayout, Field, INPUT, SUBMIT } from './AuthLayout';
+import { CodeStep } from './CodeStep';
 
 // Message affiché après une inscription ou une réinitialisation réussie (passé par la navigation)
 // Notice shown after a successful sign-up or reset (passed through navigation state)
@@ -12,8 +13,8 @@ function Notice({ state }: { state: unknown }) {
   return null;
 }
 
-// Connexion : email et mot de passe, puis retour à l'exploration
-// Sign-in: email and password, then back to exploring
+// Connexion en deux étapes : email et mot de passe, puis code reçu par email, puis exploration
+// Two-step sign-in: email and password, then the emailed code, then exploring
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -21,6 +22,8 @@ export function SignInPage() {
   const [password, setPassword] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Adresse qui attend son code, renseignée après le mot de passe valide / Address waiting for its code, set after a valid password
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
   const filled = email.trim() !== '' && password !== '';
 
@@ -31,7 +34,7 @@ export function SignInPage() {
     setError(null);
     try {
       await signIn(email.trim(), password);
-      navigate('/explorer');
+      setPendingEmail(email.trim());
     } catch (err) {
       // Le message ne dit pas si c'est l'email ou le mot de passe qui est faux
       // The message does not say whether the email or the password is wrong
@@ -43,6 +46,14 @@ export function SignInPage() {
     } finally {
       setSending(false);
     }
+  }
+
+  if (pendingEmail !== null) {
+    return (
+      <AuthLayout title="Vérification">
+        <CodeStep email={pendingEmail} onVerified={() => navigate('/explorer')} onBack={() => setPendingEmail(null)} />
+      </AuthLayout>
+    );
   }
 
   return (

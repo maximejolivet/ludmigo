@@ -46,10 +46,14 @@ export interface RegisterInput {
 
 export const register = (input: RegisterInput) => post('/auth/register', input);
 
-// Connexion : garde le JWT et le refresh token dans le navigateur
-// Sign-in: keeps the JWT and the refresh token in the browser
-export async function signIn(email: string, password: string): Promise<void> {
-  const tokens = await post<{ token: string; refresh_token: string }>('/auth/login', { email, password });
+// Connexion, étape 1 : mot de passe valide, un code est envoyé par email (202). Aucun jeton encore.
+// Sign-in, step 1: valid password, a code is emailed (202). No token yet.
+export const signIn = (email: string, password: string) => post<{ status: string }>('/auth/login', { email, password });
+
+// Connexion, étape 2 : le code valide ouvre la session, le JWT et le refresh token sont gardés dans le navigateur
+// Sign-in, step 2: a valid code opens the session, the JWT and refresh token are kept in the browser
+export async function verifyCode(email: string, code: string): Promise<void> {
+  const tokens = await post<{ token: string; refresh_token: string }>('/auth/code/verify', { email, code });
   if (tokens) {
     window.localStorage.setItem(TOKEN_KEY, tokens.token);
     window.localStorage.setItem(REFRESH_KEY, tokens.refresh_token);
