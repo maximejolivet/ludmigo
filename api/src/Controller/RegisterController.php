@@ -8,6 +8,7 @@ use App\Dto\RegisterRequest;
 use App\Entity\Consent;
 use App\Entity\User;
 use App\Enum\ConsentType;
+use App\Service\WelcomeEmail;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,6 +22,10 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 // Sign-up: creates an account with ROLE_USER (never ROLE_ADMIN)
 final class RegisterController
 {
+    public function __construct(private readonly WelcomeEmail $welcome)
+    {
+    }
+
     #[Route('/api/auth/register', name: 'api_auth_register', methods: ['POST'])]
     public function __invoke(
         #[MapRequestPayload] RegisterRequest $payload,
@@ -44,6 +49,7 @@ final class RegisterController
         $em->persist(new Consent($user, ConsentType::Rgpd, $payload->acceptTerms));
         $em->persist(new Consent($user, ConsentType::Newsletter, $payload->acceptNewsletter));
         $em->flush();
+        $this->welcome->send($user, $payload->acceptNewsletter);
 
         return new JsonResponse([
             'id' => (string) $user->getId(),

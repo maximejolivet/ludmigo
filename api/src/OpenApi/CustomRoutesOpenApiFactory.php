@@ -43,7 +43,7 @@ final class CustomRoutesOpenApiFactory implements OpenApiFactoryInterface
             'Créer un compte / Create an account',
             self::NO_AUTH,
             $this->body(['email', 'password', 'pseudo', 'acceptTerms'], ['email' => 'string', 'password' => 'string', 'pseudo' => 'string', 'acceptTerms' => 'boolean', 'acceptNewsletter' => 'boolean']),
-            ['201' => 'Compte créé / Account created', '422' => 'Violations / Violations']
+            ['201' => 'Compte créé, email de bienvenue envoyé (reflète le choix newsletter) / Account created, welcome email sent (restates the newsletter choice)', '422' => 'Violations / Violations']
         )));
 
         $paths->addPath('/api/auth/refresh', new PathItem(post: $this->op(
