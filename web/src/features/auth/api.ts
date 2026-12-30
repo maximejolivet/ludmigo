@@ -41,6 +41,7 @@ export interface RegisterInput {
   password: string;
   pseudo: string;
   acceptTerms: boolean;
+  acceptAge: boolean;
   acceptNewsletter: boolean;
 }
 

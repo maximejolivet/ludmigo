@@ -27,12 +27,45 @@ export interface PasswordResetConfirm {
   password: string;
 }
 
-// Règle du mot de passe, identique à l'API (api/src/Dto/RegisterRequest.php) : 12 caractères minimum, une lettre et un chiffre
-// Password rule, same as the API (api/src/Dto/RegisterRequest.php): 12 characters minimum, one letter and one digit
+// Règle du mot de passe, identique à l'API (api/src/Validator/StrongPassword.php) :
+// 12 à 256 caractères, une majuscule, une minuscule, un chiffre et un caractère spécial
+// Password rule, same as the API (api/src/Validator/StrongPassword.php):
+// 12 to 256 characters, one uppercase, one lowercase, one digit and one special character
 export const PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MAX_LENGTH = 256;
+export const PASSWORD_RULE_TEXT = `${PASSWORD_MIN_LENGTH} à ${PASSWORD_MAX_LENGTH} caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.`;
+
+export interface PasswordChecks {
+  length: boolean;
+  upper: boolean;
+  lower: boolean;
+  digit: boolean;
+  special: boolean;
+}
+
+// Libellés des cinq règles, dans l'ordre d'affichage / Labels of the five rules, in display order
+export const PASSWORD_CHECK_LABELS: Record<keyof PasswordChecks, string> = {
+  length: `${PASSWORD_MIN_LENGTH} à ${PASSWORD_MAX_LENGTH} caractères`,
+  upper: 'une majuscule',
+  lower: 'une minuscule',
+  digit: 'un chiffre',
+  special: 'un caractère spécial',
+};
+
+// Quelles règles le mot de passe respecte / Which rules the password meets
+export function passwordChecks(password: string): PasswordChecks {
+  const length = [...password].length;
+  return {
+    length: length >= PASSWORD_MIN_LENGTH && length <= PASSWORD_MAX_LENGTH,
+    upper: /\p{Lu}/u.test(password),
+    lower: /\p{Ll}/u.test(password),
+    digit: /\d/.test(password),
+    special: /[^\p{L}\p{N}]/u.test(password),
+  };
+}
 
 export function isValidPassword(password: string): boolean {
-  return [...password].length >= PASSWORD_MIN_LENGTH && /\p{L}/u.test(password) && /\d/.test(password);
+  return Object.values(passwordChecks(password)).every(Boolean);
 }
 
 // Modification du profil (PATCH /api/me) : un champ absent reste inchangé

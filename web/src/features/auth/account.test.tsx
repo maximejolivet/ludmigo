@@ -79,8 +79,8 @@ describe('page compte / account page', () => {
     });
     renderAccount();
 
-    fireEvent.change(await screen.findByLabelText('Mot de passe actuel'), { target: { value: 'correct-horse-1' } });
-    fireEvent.change(screen.getByLabelText('Nouveau mot de passe'), { target: { value: 'brand-new-horse-2' } });
+    fireEvent.change(await screen.findByLabelText('Mot de passe actuel'), { target: { value: 'Correct-horse-1' } });
+    fireEvent.change(screen.getByLabelText('Nouveau mot de passe'), { target: { value: 'Brand-new-horse-2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Changer le mot de passe' }));
 
     await waitFor(() => expect(screen.getByTestId('location').textContent).toBe('/connexion'));
@@ -98,7 +98,8 @@ describe('page compte / account page', () => {
     fireEvent.change(await screen.findByLabelText('Mot de passe'), { target: { value: 'wrong-password-1' } });
     fireEvent.click(screen.getByRole('button', { name: 'Supprimer définitivement mon compte' }));
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Mot de passe incorrect.');
+    expect((await screen.findByText('Mot de passe incorrect.')).textContent).toContain('Mot de passe incorrect.');
+    expect(screen.getByLabelText('Mot de passe').getAttribute('aria-invalid')).toBe('true');
     expect(window.localStorage.getItem('ludmigo_token')).toBe('jwt');
   });
 });
