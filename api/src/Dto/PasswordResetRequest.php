@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Dto;
+
+use Symfony\Component\Validator\Constraints as Assert;
+
+// Demande de réinitialisation : seule l'adresse email / Reset request: the email address only
+final class PasswordResetRequest
+{
+    public function __construct(
+        #[Assert\NotBlank]
+        #[Assert\Email]
+        #[Assert\Length(max: 180)]
+        public readonly string $email = '',
+    ) {
+    }
+}

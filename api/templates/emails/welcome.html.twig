@@ -1,0 +1,15 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block title %}Bienvenue sur Ludmigo{% endblock %}
+
+{% block content %}
+    <p style="margin:0 0 12px 0;">Bonjour {{ pseudo }},</p>
+    <p style="margin:0 0 12px 0;">Votre compte Ludmigo est créé.</p>
+    <p style="margin:0 0 12px 0;">{% if newsletter %}Vous avez choisi de recevoir la newsletter.{% else %}Vous n'avez pas choisi de recevoir la newsletter : vous ne recevrez que les messages liés à votre compte.{% endif %}</p>
+    <p style="margin:0 0 16px 0;">Vous pouvez à tout moment modifier votre profil et exporter vos données depuis votre compte.</p>
+    <hr style="border:0;border-top:1px solid #e2ddd2;margin:20px 0;">
+    <p style="margin:0 0 12px 0;color:#5b6370;">Hello {{ pseudo }},</p>
+    <p style="margin:0 0 12px 0;color:#5b6370;">Your Ludmigo account is created.</p>
+    <p style="margin:0 0 12px 0;color:#5b6370;">{% if newsletter %}You chose to receive the newsletter.{% else %}You did not choose to receive the newsletter: you will only get messages about your account.{% endif %}</p>
+    <p style="margin:0;color:#5b6370;">You can change your profile and export your data at any time from your account.</p>
+{% endblock %}

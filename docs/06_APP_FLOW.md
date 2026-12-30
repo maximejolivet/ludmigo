@@ -91,9 +91,9 @@ Pour chaque action : déclencheur, validation, chargement, succès, erreur, écr
 | Créer une rencontre | Bouton « Publier » | Jeu, lieu, date future, places ≥ 2 | Bouton désactivé | Confirmation | Champs en erreur sous le formulaire | Détail de la rencontre |
 | Accepter ou refuser un joueur | Boutons « Accepter » et « Refuser » | Rencontre non commencée | Bouton désactivé | Liste mise à jour, joueur notifié | Échec réseau | Demandes |
 | Annuler une rencontre | Bouton « Annuler la rencontre » | Organisateur, confirmation | Bouton désactivé | Rencontre annulée, participants prévenus par email | Échec réseau | Détail |
-| Inscription | Bouton « Créer mon compte » | Email valide, mot de passe ≥ 12 caractères | Bouton désactivé | Connecté | Email déjà utilisé, champ invalide | Accueil |
-| Connexion | Bouton « Se connecter » | Email et mot de passe renseignés | Bouton désactivé | Connecté | « Identifiants incorrects » | Écran précédent ou Accueil |
-| Réinitialiser le mot de passe | Lien « Mot de passe oublié » | Email valide | Bouton désactivé | « Email envoyé » (message neutre) | Erreur réseau | Connexion |
+| Inscription | Bouton « Créer mon compte » | Champs valides, âge et CGU cochés | Bouton actif : à l'envoi, les erreurs s'affichent sous chaque champ | Code demandé par email, puis connecté | Email déjà utilisé, champ invalide, code faux ou expiré | Accueil |
+| Connexion | Bouton « Se connecter » | Email et mot de passe renseignés | Bouton actif : à l'envoi, les erreurs s'affichent sous chaque champ | Code demandé par email, puis connecté | « Identifiants incorrects » (les deux champs en rouge) ; code faux ou expiré sous le champ | Écran précédent ou Accueil |
+| Réinitialiser le mot de passe | Lien « Mot de passe oublié » | Email valide | Bouton actif : à l'envoi, l'erreur s'affiche sous le champ | « Email envoyé » (message neutre) | Erreur réseau | Connexion |
 | Publier un avis | Bouton « Donner un avis » | Participation acceptée à la rencontre ; une fois par jeu et par rencontre (et une fois par lieu et par rencontre) | Bouton désactivé | Avis affiché | « Avis impossible sans participation » | Fiche |
 | Publier un événement (lieu) | Bouton « Publier » | Titre, date future | Bouton désactivé | Événement visible sur la fiche du lieu | Champs en erreur | Tableau de bord |
 | Programmer une soirée récurrente (lieu) | Bouton « Publier » | Titre, date future, règle de répétition valide | Bouton désactivé | Chaque occurrence visible comme une rencontre | Champs en erreur | Tableau de bord |
@@ -124,7 +124,7 @@ Pour chaque action : déclencheur, validation, chargement, succès, erreur, écr
 ## Première utilisation
 
 1. Écran de bienvenue : une phrase, un bouton « Découvrir ».
-2. Inscription : email, mot de passe, pseudo.
+2. Inscription : email, mot de passe, pseudo, puis code reçu par email.
 3. Choix facultatif de jeux préférés : 3 suggérés (passable), enregistrés dans le profil.
 4. Autorisation de localisation : facultative, expliquée.
 5. Arrivée sur l'Accueil, avec les rencontres proches.
@@ -231,9 +231,9 @@ For each action: trigger, validation, loading, success, error, next screen.
 | Create a meetup | "Publish" button | Game, venue, future date, seats ≥ 2 | Button disabled | Confirmation | Fields in error under the form | Meetup detail |
 | Accept or refuse a player | "Accept" and "Refuse" buttons | Meetup not started | Button disabled | List updated, player notified | Network failure | Requests |
 | Cancel a meetup | "Cancel the meetup" button | Organiser, confirmation | Button disabled | Meetup cancelled, participants warned by email | Network failure | Detail |
-| Sign-up | "Create my account" button | Valid email, password ≥ 12 characters | Button disabled | Signed in | Email already used, invalid field | Home |
-| Sign-in | "Sign in" button | Email and password filled in | Button disabled | Signed in | "Incorrect credentials" | Previous screen or Home |
-| Reset the password | "Forgot password" link | Valid email | Button disabled | "Email sent" (neutral message) | Network error | Sign-in |
+| Sign-up | "Create my account" button | Valid fields, age and terms ticked | Button active: on submit, errors show under each field | Code requested by email, then signed in | Email already used, invalid field, wrong or expired code | Home |
+| Sign-in | "Sign in" button | Email and password filled in | Button active: on submit, errors show under each field | Code requested by email, then signed in | "Incorrect credentials" (both fields in red); wrong or expired code under the field | Previous screen or Home |
+| Reset the password | "Forgot password" link | Valid email | Button active: on submit, the error shows under the field | "Email sent" (neutral message) | Network error | Sign-in |
 | Publish a review | "Leave a review" button | Accepted participation in the meetup; once per game and per meetup (and once per venue and per meetup) | Button disabled | Review displayed | "Review impossible without participation" | Page |
 | Publish an event (venue) | "Publish" button | Title, future date | Button disabled | Event visible on the venue page | Fields in error | Dashboard |
 | Schedule a recurring evening (venue) | "Publish" button | Title, future date, valid repetition rule | Button disabled | Each occurrence visible as a meetup | Fields in error | Dashboard |
@@ -264,7 +264,7 @@ For each action: trigger, validation, loading, success, error, next screen.
 ## First use
 
 1. Welcome screen: one sentence, a "Discover" button.
-2. Sign-up: email, password, nickname.
+2. Sign-up: email, password, nickname, then the code received by email.
 3. Optional choice of favourite games: 3 suggested (can be skipped), saved to the profile.
 4. Location permission: optional, explained.
 5. Arrival on Home, with nearby meetups.

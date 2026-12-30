@@ -381,8 +381,8 @@ Les associations sans attribut deviennent des tables de liaison : `game_game_typ
 
 ## Parcours d'authentification
 
-1. **Inscription** : email, mot de passe et pseudo, email de confirmation. Les données du profil joueur (civilité, nom, prénom, date de naissance, ville) sont demandées à l'inscription.
-2. **Connexion** : email et mot de passe, émission d'un JWT (durée 1 h) et d'un refresh token (30 jours).
+1. **Inscription** : email, mot de passe et pseudo, puis code à 6 chiffres reçu par email (valable 10 minutes, 5 essais) qui ouvre le compte. Les données du profil joueur (civilité, nom, prénom, date de naissance, ville) sont demandées à l'inscription. La case « 15 ans ou plus, ou accord parental » est obligatoire et son consentement est tracé dans `consent` (type `age`).
+2. **Connexion** : email et mot de passe, puis code à 6 chiffres reçu par email. Le JWT (durée 1 h) et le refresh token (30 jours) ne sont émis qu'après ce code ; le mot de passe seul ne donne aucun jeton.
 3. **Réinitialisation** : lien à usage unique valable 1 h, envoyé par email.
 4. **Session** : refresh token révoqué à la déconnexion et au changement de mot de passe.
 
@@ -416,7 +416,7 @@ Les associations sans attribut deviennent des tables de liaison : `game_game_typ
 ## Validation des données
 
 - Email : format valide, unique, 180 caractères maximum.
-- Mot de passe : 12 caractères minimum, avec au moins un chiffre et une lettre.
+- Mot de passe : 12 à 256 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial.
 - Pseudo : 3 à 40 caractères, lettres, chiffres, tirets et underscores.
 - Joueur : civilité, nom, prénom, date de naissance et ville obligatoires. Le consentement RGPD est tracé dans `consent`.
 - Partie : date future à la création, `max_players` ≥ 2, un seul lieu. Au lancement, le lieu est un établissement. Si un jeu est rattaché, `max_players` ne dépasse pas son `max_players`.
@@ -841,8 +841,8 @@ Associations without attributes become link tables: `game_game_type` (CLASSER), 
 
 ## Authentication flows
 
-1. **Sign-up**: email, password and nickname, confirmation email. The player profile data (civility, name, first name, date of birth, city) is requested at sign-up.
-2. **Sign-in**: email and password, issuing a JWT (1 h) and a refresh token (30 days).
+1. **Sign-up**: email, password and nickname, then a 6-digit code sent by email (valid 10 minutes, 5 attempts) that opens the account. The player profile data (civility, name, first name, date of birth, city) is requested at sign-up. The age box (15 or older, or parental consent) is required and its consent is recorded in `consent` (type `age`).
+2. **Sign-in**: email and password, then a 6-digit code sent by email. The JWT (1 h) and the refresh token (30 days) are issued only after that code; the password alone gives no token.
 3. **Reset**: single-use link valid for 1 h, sent by email.
 4. **Session**: refresh token revoked on sign-out and on password change.
 
@@ -876,7 +876,7 @@ Associations without attributes become link tables: `game_game_type` (CLASSER), 
 ## Data validation
 
 - Email: valid format, unique, 180 characters maximum.
-- Password: 12 characters minimum, with at least one digit and one letter.
+- Password: 12 to 256 characters, with one uppercase letter, one lowercase letter, one digit and one special character.
 - Nickname: 3 to 40 characters, letters, digits, hyphens and underscores.
 - Player: civility, name, first name, date of birth and city required. GDPR consent is traced in `consent`.
 - Session: future date at creation, `max_players` ≥ 2, one place only. At launch, the place is a venue. If a game is attached, `max_players` does not exceed its `max_players`.

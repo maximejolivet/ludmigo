@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 import { APP_NAME } from '@ludmigo/shared';
+import { authRoutes } from './features/auth/routes';
 import { exploreRoutes } from './features/explore/routes';
 import { PAWN_PATH, PAWN_VIEWBOX } from './pawn';
 import logoSvg from './assets/logos/logo-baseline-ludmigo-couleur-noir.svg?raw';
@@ -98,6 +99,7 @@ export function AppRoutes() {
     <Routes>
       <Route path="/" element={<LogoPage />} />
       {exploreRoutes}
+      {authRoutes}
     </Routes>
   );
 }

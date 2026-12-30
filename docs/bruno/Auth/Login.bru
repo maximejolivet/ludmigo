@@ -17,22 +17,10 @@ body:json {
   }
 }
 
-script:post-response {
-  if (res.status === 200) {
-    bru.setEnvVar("token", res.body.token);
-    bru.setEnvVar("refresh_token", res.body.refresh_token);
-  }
-}
-
 tests {
-  test("returns a JWT and a refresh token", function () {
-    expect(res.status).to.equal(200);
-    expect(res.body.token).to.be.a("string");
-    expect(res.body.refresh_token).to.be.a("string");
+  test("step 1 sends a code and issues no token", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.status).to.equal("code_sent");
+    expect(res.body.token).to.be.undefined;
   });
-}
-
-docs {
-  Connexion. Enregistre `token` (JWT, 1 h) et `refresh_token` (30 jours) dans l'environnement.
-  Sign-in. Stores `token` (JWT, 1 h) and `refresh_token` (30 days) in the environment.
 }
