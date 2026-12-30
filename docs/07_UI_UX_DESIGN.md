@@ -131,6 +131,14 @@ Les jetons Tailwind (`@theme` dans `admin/src/index.css`) changent :
 
 La page de documentation de l'API (`/api/docs`) suit le même réglage.
 
+## Formulaires d'authentification
+
+- **Erreur de champ** : affichée à la sortie du champ, puis à l'envoi. Icône, texte précis (« Il manque : un caractère spécial. ») et contour rouge.
+- **Envoi** : le bouton reste actif. Un envoi incomplet affiche toutes les erreurs et place le curseur sur le premier champ fautif.
+- **Pas de saut de mise en page** : les erreurs des champs juste au-dessus du bouton ne s'affichent qu'à l'envoi, pour qu'un clic ne soit pas perdu.
+- **Mot de passe** : les cinq règles en liste, cochées au fur et à mesure, et une barre de force (Faible, Moyen, Bon, Solide).
+- **Consentements** : cases en forme de jeton. Les engagements obligatoires en haut ; la newsletter, facultative, est séparée par un trait.
+
 ## Éléments graphiques
 
 - **Logo Ludmigo** : SVG dans `web/src/assets/logos/`. Trois versions : avec la baseline, couleur, avec les personnages. Chacune en noir et en blanc (6 fichiers). L'icône d'application sera tirée de la version avec les personnages au lancement de l'application native.
@@ -281,6 +289,14 @@ The Tailwind tokens (`@theme` in `admin/src/index.css`) change:
 - accent `#8FD3E3`.
 
 The API documentation page (`/api/docs`) follows the same setting.
+
+## Authentication forms
+
+- **Field error**: shown when leaving the field, then on submit. Icon, precise text ("Missing: one special character.") and red outline.
+- **Submit**: the button stays active. An incomplete submit shows every error and moves focus to the first invalid field.
+- **No layout jump**: errors on fields just above the button only appear on submit, so a click is never lost.
+- **Password**: the five rules as a list, ticked as they are met, and a strength bar (Weak, Fair, Good, Strong).
+- **Consents**: token-shaped checkboxes. Required commitments first; the optional newsletter sits below a rule.
 
 ## Graphic assets
 
