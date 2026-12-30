@@ -1,6 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { isValidPassword, PASSWORD_MIN_LENGTH } from '@ludmigo/shared';
 import {
   AuthError,
   changePassword,
@@ -11,7 +10,10 @@ import {
   updateProfile,
   type Profile,
 } from './api';
-import { Field, INPUT, SUBMIT } from './AuthLayout';
+import { Field, FormAlert, inputProps, SUBMIT } from './AuthLayout';
+import { PasswordMeter } from './PasswordMeter';
+import { focusField, useFieldState } from './formState';
+import { passwordError, pseudoError, requiredError } from './validation';
 
 // Message d'erreur commun : ne dit pas quel champ a été refusé par l'API
 // Shared error message: does not say which field the API refused
@@ -27,35 +29,43 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Alert({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="rounded-lg bg-warning-tint px-2 py-1 text-sm font-bold text-fg">
-      {children}
-    </p>
-  );
-}
-
 // Profil : pseudo et ville (E1-S3). Une ville vide l'efface.
 // Profile: pseudo and city (E1-S3). An empty city clears it.
 function ProfileSection({ profile, onSaved }: { profile: Profile; onSaved: (p: Profile) => void }) {
   const [pseudo, setPseudo] = useState(profile.pseudo);
   const [city, setCity] = useState(profile.city ?? '');
   const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  // Refus du serveur sur le pseudo, affiché sous le champ jusqu'à la prochaine frappe
+  // Server refusal on the pseudo, shown under the field until the next keystroke
+  const [rejected, setRejected] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+
+  const state = useFieldState({ pseudo: pseudoError(pseudo) });
+  const pseudoErr = state.shown('pseudo') ?? rejected ?? undefined;
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setSending(true);
-    setError(null);
+    setFormError(null);
+    setRejected(null);
     setSaved(false);
+    const invalid = state.submit(['pseudo']);
+    if (invalid.length > 0) {
+      focusField('profile-pseudo');
+      return;
+    }
+    setSending(true);
     try {
       const updated = await updateProfile({ pseudo, city });
       onSaved(updated);
       setSaved(true);
     } catch (err) {
-      const taken = err instanceof AuthError && err.violations.some((v) => v.propertyPath === 'pseudo');
-      setError(taken ? 'Ce pseudo est déjà pris ou invalide.' : GENERIC_ERROR);
+      if (err instanceof AuthError && err.violations.some((v) => v.propertyPath === 'pseudo')) {
+        setRejected('Ce pseudo est déjà pris ou invalide.');
+        focusField('profile-pseudo');
+      } else {
+        setFormError(GENERIC_ERROR);
+      }
     } finally {
       setSending(false);
     }
@@ -64,26 +74,27 @@ function ProfileSection({ profile, onSaved }: { profile: Profile; onSaved: (p: P
   return (
     <Section title="Mon profil">
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-        <Field id="profile-pseudo" label="Pseudo" hint="3 à 40 caractères : lettres, chiffres, tirets et underscores.">
+        {formError && <FormAlert>{formError}</FormAlert>}
+        <Field id="profile-pseudo" label="Pseudo" hint="3 à 40 caractères : lettres, chiffres, tirets et underscores." error={pseudoErr}>
           <input
-            id="profile-pseudo"
-            className={INPUT}
+            {...inputProps('profile-pseudo', { error: pseudoErr, hint: true })}
             value={pseudo}
-            onChange={(e) => setPseudo(e.target.value)}
-            aria-describedby="profile-pseudo-hint"
-            required
+            onChange={(e) => {
+              setPseudo(e.target.value);
+              setRejected(null);
+            }}
+            onBlur={() => state.touch('pseudo')}
           />
         </Field>
         <Field id="profile-city" label="Ville">
-          <input id="profile-city" className={INPUT} value={city} onChange={(e) => setCity(e.target.value)} />
+          <input id="profile-city" className="min-h-11 w-full rounded-xl border-2 border-edge bg-surface px-3 text-base text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link" value={city} onChange={(e) => setCity(e.target.value)} />
         </Field>
-        {error && <Alert>{error}</Alert>}
         {saved && (
           <p role="status" className="rounded-lg bg-success-tint px-2 py-1 text-sm font-bold text-fg">
             Profil enregistré.
           </p>
         )}
-        <button type="submit" className={SUBMIT} disabled={sending || pseudo.trim() === ''}>
+        <button type="submit" className={SUBMIT} disabled={sending}>
           Enregistrer le profil
         </button>
       </form>
@@ -96,28 +107,40 @@ function ProfileSection({ profile, onSaved }: { profile: Profile; onSaved: (p: P
 function PasswordSection({ onChanged }: { onChanged: () => void }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [wrongCurrent, setWrongCurrent] = useState(false);
   const [sending, setSending] = useState(false);
 
-  const valid = current !== '' && isValidPassword(next);
+  const state = useFieldState({
+    current: requiredError(current, 'Indiquez votre mot de passe actuel.'),
+    next: passwordError(next),
+  });
+  const currentErr = state.shown('current') ?? (wrongCurrent ? 'Mot de passe actuel incorrect.' : undefined);
+  const nextErr = state.shown('next');
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!valid || sending) return;
+    setFormError(null);
+    setWrongCurrent(false);
+    const invalid = state.submit(['current', 'next']);
+    if (invalid.length > 0) {
+      focusField(invalid[0] === 'current' ? 'pwd-current' : 'pwd-new');
+      return;
+    }
     setSending(true);
-    setError(null);
     try {
       await changePassword(current, next);
       onChanged();
     } catch (err) {
-      const wrongCurrent = err instanceof AuthError && err.violations.some((v) => v.propertyPath === 'currentPassword');
-      setError(
-        wrongCurrent
-          ? 'Mot de passe actuel incorrect.'
-          : err instanceof AuthError && err.violations.length > 0
-            ? `Nouveau mot de passe refusé : ${PASSWORD_MIN_LENGTH} caractères minimum, avec une lettre et un chiffre.`
-            : GENERIC_ERROR,
-      );
+      if (err instanceof AuthError && err.violations.some((v) => v.propertyPath === 'currentPassword')) {
+        setWrongCurrent(true);
+        focusField('pwd-current');
+      } else if (err instanceof AuthError && err.violations.length > 0) {
+        setFormError('Nouveau mot de passe refusé : il ne respecte pas toutes les règles. Vérifiez la liste ci-dessous.');
+        focusField('pwd-new');
+      } else {
+        setFormError(GENERIC_ERROR);
+      }
     } finally {
       setSending(false);
     }
@@ -129,35 +152,33 @@ function PasswordSection({ onChanged }: { onChanged: () => void }) {
         <p className="text-sm text-fg-soft">
           Tous vos appareils seront déconnectés : il faudra vous reconnecter.
         </p>
-        <Field id="pwd-current" label="Mot de passe actuel">
+        {formError && <FormAlert>{formError}</FormAlert>}
+        <Field id="pwd-current" label="Mot de passe actuel" error={currentErr}>
           <input
-            id="pwd-current"
-            className={INPUT}
+            {...inputProps('pwd-current', { error: currentErr })}
             type="password"
             autoComplete="current-password"
             value={current}
-            onChange={(e) => setCurrent(e.target.value)}
-            required
+            onChange={(e) => {
+              setCurrent(e.target.value);
+              setWrongCurrent(false);
+            }}
+            onBlur={() => state.touch('current')}
           />
         </Field>
-        <Field
-          id="pwd-new"
-          label="Nouveau mot de passe"
-          hint={`${PASSWORD_MIN_LENGTH} caractères minimum, avec au moins une lettre et un chiffre.`}
-        >
-          <input
-            id="pwd-new"
-            className={INPUT}
-            type="password"
-            autoComplete="new-password"
-            value={next}
-            onChange={(e) => setNext(e.target.value)}
-            aria-describedby="pwd-new-hint"
-            required
-          />
-        </Field>
-        {error && <Alert>{error}</Alert>}
-        <button type="submit" className={SUBMIT} disabled={!valid || sending}>
+        <div className="flex flex-col gap-2">
+          <Field id="pwd-new" label="Nouveau mot de passe" error={nextErr}>
+            <input
+              {...inputProps('pwd-new', { error: nextErr })}
+              type="password"
+              autoComplete="new-password"
+              value={next}
+              onChange={(e) => setNext(e.target.value)}
+            />
+          </Field>
+          <PasswordMeter password={next} />
+        </div>
+        <button type="submit" className={SUBMIT} disabled={sending}>
           Changer le mot de passe
         </button>
       </form>
@@ -188,7 +209,7 @@ function ExportSection() {
   return (
     <Section title="Exporter mes données">
       <p className="mb-4 text-sm text-fg-soft">Téléchargez vos données personnelles au format JSON.</p>
-      {error && <Alert>{error}</Alert>}
+      {error && <FormAlert>{error}</FormAlert>}
       <button type="button" className={SUBMIT} onClick={onExport}>
         Télécharger mes données
       </button>
@@ -200,20 +221,34 @@ function ExportSection() {
 // Deletion: the password is asked again, then the account is anonymised
 function DeleteSection({ onDeleted }: { onDeleted: () => void }) {
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [wrong, setWrong] = useState(false);
   const [sending, setSending] = useState(false);
+
+  const state = useFieldState({ password: requiredError(password, 'Indiquez votre mot de passe.') });
+  const passwordErr = state.shown('password') ?? (wrong ? 'Mot de passe incorrect.' : undefined);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (password === '' || sending) return;
+    if (sending) return;
+    setFormError(null);
+    setWrong(false);
+    const invalid = state.submit(['password']);
+    if (invalid.length > 0) {
+      focusField('delete-password');
+      return;
+    }
     setSending(true);
-    setError(null);
     try {
       await deleteAccount(password);
       onDeleted();
     } catch (err) {
-      const wrong = err instanceof AuthError && err.violations.some((v) => v.propertyPath === 'password');
-      setError(wrong ? 'Mot de passe incorrect.' : GENERIC_ERROR);
+      if (err instanceof AuthError && err.violations.some((v) => v.propertyPath === 'password')) {
+        setWrong(true);
+        focusField('delete-password');
+      } else {
+        setFormError(GENERIC_ERROR);
+      }
     } finally {
       setSending(false);
     }
@@ -226,19 +261,20 @@ function DeleteSection({ onDeleted }: { onDeleted: () => void }) {
           Votre compte est anonymisé : email, pseudo et ville sont effacés, et il ne peut plus être utilisé. Cette
           action est définitive.
         </p>
-        <Field id="delete-password" label="Mot de passe">
+        {formError && <FormAlert>{formError}</FormAlert>}
+        <Field id="delete-password" label="Mot de passe" error={passwordErr}>
           <input
-            id="delete-password"
-            className={INPUT}
+            {...inputProps('delete-password', { error: passwordErr })}
             type="password"
             autoComplete="current-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setWrong(false);
+            }}
           />
         </Field>
-        {error && <Alert>{error}</Alert>}
-        <button type="submit" className={SUBMIT} disabled={password === '' || sending}>
+        <button type="submit" className={SUBMIT} disabled={sending}>
           Supprimer définitivement mon compte
         </button>
       </form>
@@ -271,7 +307,7 @@ export function AccountPage() {
   if (loadError) {
     return (
       <main className="mx-auto max-w-md p-4">
-        <Alert>{loadError}</Alert>
+        <FormAlert>{loadError}</FormAlert>
       </main>
     );
   }
@@ -289,14 +325,17 @@ export function AccountPage() {
     <main className="mx-auto flex max-w-md flex-col gap-6 bg-canvas p-4">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-fg">Mon compte</h1>
-        <Link className="text-sm text-link-text underline" to="/explorer">
-          Explorer
-        </Link>
+        <nav className="flex gap-4 text-sm">
+          <Link className="text-link-text underline" to="/explorer">
+            Explorer
+          </Link>
+          <Link className="text-link-text underline" to="/deconnexion">
+            Se déconnecter
+          </Link>
+        </nav>
       </header>
       <ProfileSection profile={profile} onSaved={setProfile} />
-      <PasswordSection
-        onChanged={() => navigate('/connexion', { state: { reset: true } })}
-      />
+      <PasswordSection onChanged={() => navigate('/connexion', { state: { reset: true } })} />
       <ExportSection />
       <DeleteSection onDeleted={() => navigate('/', { replace: true })} />
     </main>

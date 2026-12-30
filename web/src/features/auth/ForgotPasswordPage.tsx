@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { requestPasswordReset } from './api';
-import { AuthLayout, Field, INPUT, SUBMIT } from './AuthLayout';
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { AuthLayout, Field, FormAlert, inputProps, SUBMIT } from './AuthLayout';
+import { focusField, useFieldState } from './formState';
+import { emailError } from './validation';
 
 // Demande de lien : la réponse est la même que le compte existe ou non
 // Reset request: the answer is the same whether or not the account exists
@@ -12,15 +12,21 @@ export function ForgotPasswordPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
-  const valid = EMAIL_PATTERN.test(email);
+  const state = useFieldState({ email: emailError(email) });
+  const emailErr = state.shown('email');
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!valid || sending) return;
-    setSending(true);
+    if (sending) return;
     setFailed(false);
+    const invalid = state.submit(['email']);
+    if (invalid.length > 0) {
+      focusField('forgot-email');
+      return;
+    }
+    setSending(true);
     try {
-      const response = await requestPasswordReset({ email });
+      const response = await requestPasswordReset({ email: email.trim() });
       setMessage(response?.message ?? 'Si un compte existe pour cet email, un lien vient d\'être envoyé.');
     } catch {
       setFailed(true);
@@ -38,23 +44,18 @@ export function ForgotPasswordPage() {
       ) : (
         <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
           <p className="text-sm text-fg-soft">Saisissez votre adresse email : nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
-          <Field id="forgot-email" label="Adresse email">
+          {failed && <FormAlert>Erreur réseau. Réessayez dans un instant.</FormAlert>}
+          <Field id="forgot-email" label="Adresse email" error={emailErr}>
             <input
-              id="forgot-email"
-              className={INPUT}
+              {...inputProps('forgot-email', { error: emailErr })}
               type="email"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
+              onBlur={() => state.touch('email')}
             />
           </Field>
-          {failed && (
-            <p role="alert" className="rounded-lg bg-warning-tint px-2 py-1 text-sm font-bold text-fg">
-              Erreur réseau. Réessayez dans un instant.
-            </p>
-          )}
-          <button type="submit" className={SUBMIT} disabled={!valid || sending}>
+          <button type="submit" className={SUBMIT} disabled={sending}>
             Envoyer le lien
           </button>
         </form>

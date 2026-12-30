@@ -42,8 +42,28 @@ final class CustomRoutesOpenApiFactory implements OpenApiFactoryInterface
             'Auth',
             'Créer un compte / Create an account',
             self::NO_AUTH,
-            $this->body(['email', 'password', 'pseudo', 'acceptTerms'], ['email' => 'string', 'password' => 'string', 'pseudo' => 'string', 'acceptTerms' => 'boolean', 'acceptNewsletter' => 'boolean']),
-            ['201' => 'Compte créé / Account created', '422' => 'Violations / Violations']
+            $this->body(['email', 'password', 'pseudo', 'acceptTerms', 'acceptAge'], ['email' => 'string', 'password' => 'string', 'pseudo' => 'string', 'acceptTerms' => 'boolean', 'acceptAge' => 'boolean', 'acceptNewsletter' => 'boolean']),
+            ['201' => 'Compte créé, code envoyé par email (à valider via /api/auth/code/verify) / Account created, code sent by email (validate via /api/auth/code/verify)', '422' => 'Violations / Violations']
+        )));
+
+        // Connexion, étape 1 : mot de passe valide, un code est envoyé / Sign-in, step 1: valid password, a code is sent
+        $paths->addPath('/api/auth/login', new PathItem(post: $this->op(
+            'loginUser',
+            'Auth',
+            'Connexion, étape 1 : envoi d\'un code / Sign-in, step 1: code sent',
+            self::NO_AUTH,
+            $this->body(['email', 'password'], ['email' => 'string', 'password' => 'string']),
+            ['202' => 'Code envoyé par email, aucun jeton émis / Code emailed, no token issued', '401' => 'Identifiants incorrects / Wrong credentials', '503' => 'Envoi du code impossible / Code could not be sent']
+        )));
+
+        // Connexion, étape 2 : le code valide ouvre la session / Sign-in, step 2: a valid code opens the session
+        $paths->addPath('/api/auth/code/verify', new PathItem(post: $this->op(
+            'verifyEmailCode',
+            'Auth',
+            'Valider le code reçu par email / Validate the code received by email',
+            self::NO_AUTH,
+            $this->body(['email', 'code'], ['email' => 'string', 'code' => 'string']),
+            ['200' => 'JWT et refresh token / JWT and refresh token', '422' => 'Code invalide, expiré ou déjà utilisé / Invalid, expired or already used code']
         )));
 
         $paths->addPath('/api/auth/refresh', new PathItem(post: $this->op(

@@ -16,6 +16,7 @@ body:json {
     "password": "{{password}}",
     "pseudo": "{{pseudo}}",
     "acceptTerms": true,
+    "acceptAge": true,
     "acceptNewsletter": false
   }
 }
@@ -28,6 +29,6 @@ tests {
 }
 
 docs {
-  Inscription. CGU obligatoires (`acceptTerms`), newsletter facultative (`acceptNewsletter`). Mot de passe : 12 caractères minimum, avec une lettre et un chiffre. Pseudo : 3 à 40 caractères (lettres, chiffres, - et _). Erreurs : 422 avec la liste des violations.
-  Sign-up. Terms required (`acceptTerms`), newsletter optional (`acceptNewsletter`). Password: 12 characters minimum, with a letter and a digit. Pseudo: 3 to 40 characters (letters, digits, - and _). Errors: 422 with the list of violations.
+  Inscription. Un email de bienvenue est envoyé, qui reflète le choix newsletter. CGU obligatoires (`acceptTerms`), âge de 15 ans ou accord parental obligatoire (`acceptAge`), newsletter facultative (`acceptNewsletter`). Mot de passe : 12 caractères minimum, avec une lettre et un chiffre. Pseudo : 3 à 40 caractères (lettres, chiffres, - et _). Erreurs : 422 avec la liste des violations.
+  Sign-up. A welcome email is sent, restating the newsletter choice. Terms required (`acceptTerms`), age 15+ or parental consent required (`acceptAge`), newsletter optional (`acceptNewsletter`). Password: 12 characters minimum, with a letter and a digit. Pseudo: 3 to 40 characters (letters, digits, - and _). Errors: 422 with the list of violations.
 }

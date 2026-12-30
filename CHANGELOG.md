@@ -17,6 +17,11 @@ La page « Nouveautés » du back office affiche la partie française de ce fich
 - Back office : page « Nouveautés » qui affiche ce journal.
 - Types partagés `Game` et `AdminUser` dans `packages/shared`.
 - Collection Bruno pour l'API d'authentification.
+- Connexion et inscription : double vérification par code à 6 chiffres envoyé par email (valable 10 minutes, 5 essais, stocké haché).
+- Inscription : case « 15 ans ou plus, ou accord parental » obligatoire (consentement `age`) et confirmation du mot de passe.
+- Web : indicateur de force du mot de passe avec la liste des règles ; erreurs par champ (à la sortie du champ, puis à l'envoi) ; « Identifiants incorrects » sans dire quel champ est faux.
+- Emails : gabarits HTML et texte pour le code, le bienvenue et la réinitialisation.
+- Web : logo et fond dégradé sur les écrans d'authentification ; cases à cocher en forme de jeton.
 
 ### Modifié
 
@@ -24,6 +29,10 @@ La page « Nouveautés » du back office affiche la partie française de ce fich
 - Le back office est vérifié par `oxlint` (règles des hooks React et d'accessibilité) en plus de `tsc`.
 - Le proxy local écoute sur `127.0.0.1` et relaie `/api` et `/ui/*` vers l'API.
 - Le premier chargement du back office est découpé en plusieurs fichiers mis en cache.
+- Mot de passe : 12 à 256 caractères, avec une majuscule, une minuscule, un chiffre et un caractère spécial (inscription, réinitialisation, changement).
+- Connexion en deux étapes : le mot de passe envoie un code, et le jeton n'est émis qu'après ce code.
+- Inscription : le mail de bienvenue part après la vérification du code, et non à l'inscription.
+- Back office : la connexion attend encore l'étape du code ; elle sera mise à jour.
 
 ### Corrigé
 
@@ -32,6 +41,7 @@ La page « Nouveautés » du back office affiche la partie française de ce fich
 - Back office : page blanche quand l'API est injoignable, « Effacer les filtres » qui ne vidait pas la recherche, erreur de chargement affichée comme une liste vide, notifications de Material UI à la place des nôtres.
 - Image Docker de l'API : le build échouait faute des extensions PHP lors de l'installation de Composer.
 - Image Docker de l'API : le conteneur ne démarrait pas sous Kubernetes quand toutes les capacités sont retirées.
+
 
 ### Sécurité
 
@@ -67,6 +77,11 @@ The back office "Nouveautés" page shows the French part of this file.
 - Back office: "Nouveautés" page that shows this changelog.
 - Shared `Game` and `AdminUser` types in `packages/shared`.
 - Bruno collection for the authentication API.
+- Sign-in and sign-up: double verification with a 6-digit code sent by email (valid 10 minutes, 5 attempts, stored hashed).
+- Sign-up: the "15 or older, or parental consent" box is required (`age` consent), and the password must be confirmed.
+- Web: password strength meter with the list of rules; field errors (when leaving the field, then on submit); "Incorrect credentials" without saying which field is wrong.
+- Emails: HTML and text templates for the code, the welcome email and the password reset.
+- Web: logo and gradient background on the authentication screens; token-shaped checkboxes.
 
 ### Changed
 
@@ -74,6 +89,10 @@ The back office "Nouveautés" page shows the French part of this file.
 - The back office is checked by `oxlint` (React hooks and accessibility rules) in addition to `tsc`.
 - The local proxy listens on `127.0.0.1` and forwards `/api` and `/ui/*` to the API.
 - The first load of the back office is split into several cached files.
+- Password: 12 to 256 characters, with an uppercase letter, a lowercase letter, a digit and a special character (sign-up, reset, change).
+- Two-step sign-in: the password sends a code, and the token is issued only after that code.
+- Sign-up: the welcome email is sent after the code is verified, not at sign-up.
+- Back office: sign-in still waits for the code step; it will be updated.
 
 ### Fixed
 

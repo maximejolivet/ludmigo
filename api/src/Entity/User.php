@@ -74,6 +74,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
+    // Date de vérification de l'email par code (null tant que non vérifié) / Email verification date by code (null until verified)
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $emailVerifiedAt = null;
+
     // Suppression logique (RGPD) / Soft deletion (GDPR)
     #[Groups(['user:admin'])]
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
@@ -165,6 +169,18 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function getDeletedAt(): ?\DateTimeImmutable
     {
         return $this->deletedAt;
+    }
+
+    public function getEmailVerifiedAt(): ?\DateTimeImmutable
+    {
+        return $this->emailVerifiedAt;
+    }
+
+    public function markEmailVerified(\DateTimeImmutable $at): static
+    {
+        $this->emailVerifiedAt = $at;
+
+        return $this;
     }
 
     public function markDeleted(): static

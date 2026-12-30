@@ -17,8 +17,8 @@ final class RegisterRequest
         #[Assert\Length(max: 180)]
         public readonly string $email = '',
 
-        // 12 caractères minimum, avec au moins une lettre et un chiffre
-        // 12 characters minimum, with at least one letter and one digit
+        // 12 à 256 caractères, majuscule, minuscule, chiffre et caractère spécial (voir StrongPassword)
+        // 12 to 256 characters, uppercase, lowercase, digit and special character (see StrongPassword)
         #[StrongPassword]
         public readonly string $password = '',
         #[Assert\NotBlank]
@@ -30,6 +30,9 @@ final class RegisterRequest
         public readonly bool $acceptTerms = false,
         // Newsletter facultative ; le refus est aussi enregistré / Optional newsletter; a refusal is recorded too
         public readonly bool $acceptNewsletter = false,
+        // Âge d'au moins 15 ans, ou accord parental / At least 15 years old, or parental consent
+        #[Assert\IsTrue(message: 'You must confirm you are 15 or older, or have parental consent.')]
+        public readonly bool $acceptAge = false,
     ) {
     }
 }

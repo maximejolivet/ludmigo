@@ -13,8 +13,11 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 // Nécessite la base ludmigo_test / Needs the ludmigo_test database
 final class AccountTest extends WebTestCase
 {
-    private const PASSWORD = 'correct-horse-1';
-    private const NEW_PASSWORD = 'brand-new-horse-2';
+    use EmailCodeSignInTrait;
+    use \Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
+
+    private const PASSWORD = 'Correct-horse-1';
+    private const NEW_PASSWORD = 'Brand-new-horse-2';
 
     private KernelBrowser $client;
 
@@ -41,12 +44,10 @@ final class AccountTest extends WebTestCase
     /** @return array{token: string, refresh_token: string} */
     private function registerAndLogin(string $email = 'ada@example.com', string $pseudo = 'ada', string $password = self::PASSWORD): array
     {
-        $this->call('POST', '/api/auth/register', ['email' => $email, 'password' => $password, 'pseudo' => $pseudo, 'acceptTerms' => true]);
+        $this->call('POST', '/api/auth/register', ['email' => $email, 'password' => $password, 'pseudo' => $pseudo, 'acceptTerms' => true, 'acceptAge' => true]);
         $this->assertResponseStatusCodeSame(201);
-        $this->call('POST', '/api/auth/login', ['email' => $email, 'password' => $password]);
-        $this->assertResponseIsSuccessful();
 
-        return json_decode((string) $this->client->getResponse()->getContent(), true);
+        return $this->signInWithEmailCode($email, $password);
     }
 
     // Le pseudo et la ville se modifient ; une ville vide l'efface
@@ -94,7 +95,7 @@ final class AccountTest extends WebTestCase
         $this->assertStringNotContainsString('password', $raw);
         $data = json_decode($raw, true);
         $this->assertSame('ada@example.com', $data['profile']['email']);
-        $this->assertCount(2, $data['consents']);
+        $this->assertCount(3, $data['consents']);
     }
 
     // Le changement exige l'ancien mot de passe, puis révoque toutes les sessions
@@ -114,8 +115,7 @@ final class AccountTest extends WebTestCase
 
         $this->call('POST', '/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
         $this->assertResponseStatusCodeSame(401);
-        $this->call('POST', '/api/auth/login', ['email' => 'ada@example.com', 'password' => self::NEW_PASSWORD]);
-        $this->assertResponseIsSuccessful();
+        $this->signInWithEmailCode('ada@example.com', self::NEW_PASSWORD);
     }
 
     // Le nouveau mot de passe suit la règle commune
@@ -146,7 +146,7 @@ final class AccountTest extends WebTestCase
         $this->assertStringStartsWith('supprime-', (string) $user['pseudo']);
         $this->assertNull($user['city']);
         $this->assertNotNull($user['deleted_at']);
-        $this->assertSame(2, (int) $connection->fetchOne('SELECT COUNT(*) FROM consent'));
+        $this->assertSame(3, (int) $connection->fetchOne('SELECT COUNT(*) FROM consent'));
 
         // Plus de connexion, ni de session, ni de refresh token
         // No more sign-in, session or refresh token

@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { AuthError, signIn } from './api';
-import { AuthLayout, Field, INPUT, SUBMIT } from './AuthLayout';
+import { AuthLayout, Field, FormAlert, inputProps, SUBMIT } from './AuthLayout';
+import { CodeStep } from './CodeStep';
+import { focusField, useFieldState } from './formState';
+import { emailError, requiredError } from './validation';
 
 // Message affiché après une inscription ou une réinitialisation réussie (passé par la navigation)
 // Notice shown after a successful sign-up or reset (passed through navigation state)
@@ -12,38 +15,63 @@ function Notice({ state }: { state: unknown }) {
   return null;
 }
 
-// Connexion : email et mot de passe, puis retour à l'exploration
-// Sign-in: email and password, then back to exploring
+// Connexion en deux étapes : email et mot de passe, puis code reçu par email, puis exploration
+// Two-step sign-in: email and password, then the emailed code, then exploring
 export function SignInPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  // Identifiants refusés : les deux champs sont en rouge, sans dire lequel est faux
+  // Rejected credentials: both fields turn red, without saying which one is wrong
+  const [rejected, setRejected] = useState(false);
+  // Adresse qui attend son code, renseignée après le mot de passe valide / Address waiting for its code, set after a valid password
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
-  const filled = email.trim() !== '' && password !== '';
+  const state = useFieldState({
+    email: emailError(email),
+    password: requiredError(password, 'Indiquez votre mot de passe.'),
+  });
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!filled || sending) return;
+    if (sending) return;
+    setFormError(null);
+    setRejected(false);
+    const invalid = state.submit(['email', 'password']);
+    if (invalid.length > 0) {
+      focusField(`signin-${invalid[0]}`);
+      return;
+    }
     setSending(true);
-    setError(null);
     try {
       await signIn(email.trim(), password);
-      navigate('/explorer');
+      setPendingEmail(email.trim());
     } catch (err) {
-      // Le message ne dit pas si c'est l'email ou le mot de passe qui est faux
-      // The message does not say whether the email or the password is wrong
-      setError(
-        err instanceof AuthError && err.status === 401
-          ? 'Identifiants incorrects.'
-          : 'Une erreur est survenue. Réessayez dans un instant.',
-      );
+      if (err instanceof AuthError && err.status === 401) {
+        setRejected(true);
+        setFormError('Identifiants incorrects.');
+        focusField('signin-email');
+      } else {
+        setFormError('Une erreur est survenue. Réessayez dans un instant.');
+      }
     } finally {
       setSending(false);
     }
   }
+
+  if (pendingEmail !== null) {
+    return (
+      <AuthLayout title="Vérification">
+        <CodeStep email={pendingEmail} onVerified={() => navigate('/explorer')} onBack={() => setPendingEmail(null)} />
+      </AuthLayout>
+    );
+  }
+
+  const emailErr = state.shown('email');
+  const passwordErr = state.shown('password');
 
   return (
     <AuthLayout title="Se connecter">
@@ -51,34 +79,33 @@ export function SignInPage() {
         <Notice state={location.state} />
       </div>
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-        <Field id="signin-email" label="Adresse email">
+        {formError && <FormAlert>{formError}</FormAlert>}
+        <Field id="signin-email" label="Adresse email" error={emailErr}>
           <input
-            id="signin-email"
-            className={INPUT}
+            {...inputProps('signin-email', { error: emailErr, invalid: rejected })}
             type="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setRejected(false);
+            }}
+            onBlur={() => state.touch('email')}
           />
         </Field>
-        <Field id="signin-password" label="Mot de passe">
+        <Field id="signin-password" label="Mot de passe" error={passwordErr}>
           <input
-            id="signin-password"
-            className={INPUT}
+            {...inputProps('signin-password', { error: passwordErr, invalid: rejected })}
             type="password"
             autoComplete="current-password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setRejected(false);
+            }}
           />
         </Field>
-        {error && (
-          <p role="alert" className="rounded-lg bg-warning-tint px-2 py-1 text-sm font-bold text-fg">
-            {error}
-          </p>
-        )}
-        <button type="submit" className={SUBMIT} disabled={!filled || sending}>
+        <button type="submit" className={SUBMIT} disabled={sending}>
           Se connecter
         </button>
       </form>

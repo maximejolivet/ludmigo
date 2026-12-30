@@ -25,7 +25,8 @@ class PasswordResetTokenRepository extends ServiceEntityRepository
             ->andWhere('t.user = :user')
             ->andWhere('t.usedAt IS NULL')
             ->andWhere('t.expiresAt > :now')
-            ->setParameter('user', $user)
+            // Identifiant avec son type : lier l'entité ne retrouve pas les lignes / Id with its type: binding the entity finds no rows
+            ->setParameter('user', $user->getId(), 'uuid')
             ->setParameter('now', new \DateTimeImmutable())
             ->getQuery()
             ->getResult();

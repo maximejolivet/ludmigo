@@ -14,10 +14,11 @@ use Symfony\Component\Mime\Email;
 // Password reset (needs the ludmigo_test database)
 final class PasswordResetTest extends WebTestCase
 {
+    use EmailCodeSignInTrait;
     use MailerAssertionsTrait;
 
-    private const PASSWORD = 'correct-horse-1';
-    private const NEW_PASSWORD = 'brand-new-horse-2';
+    private const PASSWORD = 'Correct-horse-1';
+    private const NEW_PASSWORD = 'Brand-new-horse-2';
 
     private KernelBrowser $client;
 
@@ -30,7 +31,7 @@ final class PasswordResetTest extends WebTestCase
         $connection->executeStatement('DELETE FROM consent');
         $connection->executeStatement('DELETE FROM user');
 
-        $this->post('/api/auth/register', ['email' => 'ada@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada', 'acceptTerms' => true]);
+        $this->post('/api/auth/register', ['email' => 'ada@example.com', 'password' => self::PASSWORD, 'pseudo' => 'ada', 'acceptTerms' => true, 'acceptAge' => true]);
         $this->assertResponseStatusCodeSame(201);
     }
 
@@ -77,13 +78,12 @@ final class PasswordResetTest extends WebTestCase
         $this->post('/api/auth/password/reset', ['token' => $token, 'password' => self::NEW_PASSWORD]);
         $this->assertResponseStatusCodeSame(204);
 
-        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::NEW_PASSWORD]);
-        $this->assertResponseIsSuccessful();
+        $this->signInWithEmailCode('ada@example.com', self::NEW_PASSWORD);
 
         $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
         $this->assertResponseStatusCodeSame(401);
 
-        $this->post('/api/auth/password/reset', ['token' => $token, 'password' => 'another-horse-3']);
+        $this->post('/api/auth/password/reset', ['token' => $token, 'password' => 'Another-horse-3']);
         $this->assertResponseStatusCodeSame(422);
     }
 
@@ -103,8 +103,7 @@ final class PasswordResetTest extends WebTestCase
     // Changing the password revokes sessions: the refresh token no longer works
     public function testResetRevokesRefreshTokens(): void
     {
-        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
-        $refresh = json_decode((string) $this->client->getResponse()->getContent(), true)['refresh_token'];
+        $refresh = $this->signInWithEmailCode('ada@example.com', self::PASSWORD)['refresh_token'];
 
         $token = $this->requestResetAndGetToken();
         $this->post('/api/auth/password/reset', ['token' => $token, 'password' => self::NEW_PASSWORD]);
