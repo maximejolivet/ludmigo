@@ -10,11 +10,15 @@ use Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Mime\Email;
 
-// Email de bienvenue à l'inscription (E1-S2) : il reflète le choix newsletter (nécessite la base ludmigo_test)
-// Welcome email at sign-up (E1-S2): it reflects the newsletter choice (needs the ludmigo_test database)
+// Inscription : un code part par email ; le mail de bienvenue ne part qu'à la vérification du code (E1-S2)
+// Sign-up: a code is emailed; the welcome email is sent only once the code is verified (E1-S2)
 final class WelcomeEmailTest extends WebTestCase
 {
+    use EmailCodeSignInTrait;
     use MailerAssertionsTrait;
+
+    private const CODE_SUBJECT = 'Votre code de vérification Ludmigo / Your Ludmigo verification code';
+    private const WELCOME_SUBJECT = 'Bienvenue sur Ludmigo / Welcome to Ludmigo';
 
     private KernelBrowser $client;
 
@@ -22,6 +26,7 @@ final class WelcomeEmailTest extends WebTestCase
     {
         $this->client = static::createClient();
         $connection = static::getContainer()->get(EntityManagerInterface::class)->getConnection();
+        $connection->executeStatement('DELETE FROM email_code');
         $connection->executeStatement('DELETE FROM password_reset_token');
         $connection->executeStatement('DELETE FROM refresh_token');
         $connection->executeStatement('DELETE FROM consent');
@@ -40,34 +45,38 @@ final class WelcomeEmailTest extends WebTestCase
         $this->assertResponseStatusCodeSame(201);
     }
 
-    // Un email de bienvenue part à l'inscription, adressé au compte
-    // A welcome email is sent at sign-up, addressed to the account
-    public function testWelcomeEmailIsSentAtSignUp(): void
+    private function verifyCodeFromEmail(): void
+    {
+        $this->client->request('POST', '/api/auth/code/verify', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode([
+            'email' => 'ada@example.com',
+            'code' => $this->codeFromTestEmail(),
+        ], \JSON_THROW_ON_ERROR));
+        $this->assertResponseIsSuccessful();
+    }
+
+    // À l'inscription, seul le code part : pas encore de bienvenue
+    // At sign-up only the code is sent: no welcome yet
+    public function testSignUpSendsOnlyTheCode(): void
     {
         $this->register(true);
 
         $this->assertEmailCount(1);
-        $email = $this->getMailerMessage();
-        $this->assertInstanceOf(Email::class, $email);
-        $this->assertSame('Bienvenue sur Ludmigo / Welcome to Ludmigo', $email->getSubject());
-        $this->assertSame('ada@example.com', $email->getTo()[0]->getAddress());
+        $message = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $message);
+        $this->assertSame(self::CODE_SUBJECT, $message->getSubject());
     }
 
-    private function textBody(): string
-    {
-        $email = $this->getMailerMessage();
-        $this->assertInstanceOf(Email::class, $email);
-
-        return (string) $email->getTextBody();
-    }
-
-    // Le texte reprend le choix newsletter accepté, en français et en anglais, sans mot de passe
-    // The text restates the accepted newsletter choice, in French and English, without the password
+    // Une fois le code validé, le mail de bienvenue reprend le choix newsletter accepté
+    // Once the code is verified, the welcome email restates the accepted newsletter choice
     public function testWelcomeEmailStatesAcceptedNewsletter(): void
     {
         $this->register(true);
-        $body = $this->textBody();
+        $this->verifyCodeFromEmail();
 
+        $message = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $message);
+        $this->assertSame(self::WELCOME_SUBJECT, $message->getSubject());
+        $body = (string) $message->getTextBody();
         $this->assertStringContainsString('Vous avez choisi de recevoir la newsletter.', $body);
         $this->assertStringContainsString('You chose to receive the newsletter.', $body);
         $this->assertStringNotContainsString('correct-horse-1', $body);
@@ -78,8 +87,11 @@ final class WelcomeEmailTest extends WebTestCase
     public function testWelcomeEmailStatesRefusedNewsletter(): void
     {
         $this->register(false);
-        $body = $this->textBody();
+        $this->verifyCodeFromEmail();
 
+        $message = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $message);
+        $body = (string) $message->getTextBody();
         $this->assertStringContainsString("Vous n'avez pas choisi de recevoir la newsletter", $body);
         $this->assertStringContainsString('You did not choose to receive the newsletter', $body);
     }

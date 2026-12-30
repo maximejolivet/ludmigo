@@ -13,6 +13,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 // Nécessite la base ludmigo_test / Needs the ludmigo_test database
 final class AccountTest extends WebTestCase
 {
+    use EmailCodeSignInTrait;
+    use \Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
+
     private const PASSWORD = 'correct-horse-1';
     private const NEW_PASSWORD = 'brand-new-horse-2';
 
@@ -43,10 +46,8 @@ final class AccountTest extends WebTestCase
     {
         $this->call('POST', '/api/auth/register', ['email' => $email, 'password' => $password, 'pseudo' => $pseudo, 'acceptTerms' => true]);
         $this->assertResponseStatusCodeSame(201);
-        $this->call('POST', '/api/auth/login', ['email' => $email, 'password' => $password]);
-        $this->assertResponseIsSuccessful();
 
-        return json_decode((string) $this->client->getResponse()->getContent(), true);
+        return $this->signInWithEmailCode($email, $password);
     }
 
     // Le pseudo et la ville se modifient ; une ville vide l'efface
@@ -114,8 +115,7 @@ final class AccountTest extends WebTestCase
 
         $this->call('POST', '/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
         $this->assertResponseStatusCodeSame(401);
-        $this->call('POST', '/api/auth/login', ['email' => 'ada@example.com', 'password' => self::NEW_PASSWORD]);
-        $this->assertResponseIsSuccessful();
+        $this->signInWithEmailCode('ada@example.com', self::NEW_PASSWORD);
     }
 
     // Le nouveau mot de passe suit la règle commune

@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 
 // Email de bienvenue envoyé à l'inscription (E1-S2) : il rappelle le choix newsletter fait à l'inscription.
 // Un échec d'envoi n'annule pas l'inscription. L'adresse email n'est jamais journalisée.
@@ -33,31 +33,14 @@ final class WelcomeEmail
         }
     }
 
-    private function build(User $user, bool $newsletter): Email
+    private function build(User $user, bool $newsletter): TemplatedEmail
     {
-        $pseudo = $user->getPseudo();
-        [$choiceFr, $choiceEn] = $newsletter
-            ? ['Vous avez choisi de recevoir la newsletter.', 'You chose to receive the newsletter.']
-            : ["Vous n'avez pas choisi de recevoir la newsletter : vous ne recevrez que les messages liés à votre compte.", 'You did not choose to receive the newsletter: you will only get messages about your account.'];
-
-        return (new Email())
+        return (new TemplatedEmail())
             ->from($this->mailFrom)
             ->to($user->getEmail())
             ->subject('Bienvenue sur Ludmigo / Welcome to Ludmigo')
-            ->text(implode("\n", [
-                "Bonjour $pseudo,",
-                '',
-                'Votre compte Ludmigo est créé.',
-                $choiceFr,
-                'Vous pouvez à tout moment modifier votre profil et exporter vos données depuis votre compte.',
-                '',
-                '---',
-                '',
-                "Hello $pseudo,",
-                '',
-                'Your Ludmigo account is created.',
-                $choiceEn,
-                'You can change your profile and export your data at any time from your account.',
-            ]));
+            ->htmlTemplate('emails/welcome.html.twig')
+            ->textTemplate('emails/welcome.txt.twig')
+            ->context(['pseudo' => $user->getPseudo(), 'newsletter' => $newsletter]);
     }
 }

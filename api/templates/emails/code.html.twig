@@ -1,0 +1,12 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block title %}Votre code de vérification Ludmigo{% endblock %}
+
+{% block content %}
+    <p style="margin:0 0 12px 0;">Votre code de vérification :</p>
+    <p style="margin:0 0 16px 0;padding:14px;text-align:center;background:#f5f3ee;border-radius:12px;font-size:28px;font-weight:bold;letter-spacing:6px;">{{ code }}</p>
+    <p style="margin:0 0 16px 0;">Il est valable {{ validity }} minutes. Ne le communiquez à personne.</p>
+    <hr style="border:0;border-top:1px solid #e2ddd2;margin:20px 0;">
+    <p style="margin:0 0 12px 0;color:#5b6370;">Your verification code:</p>
+    <p style="margin:0;color:#5b6370;">It is valid for {{ validity }} minutes. Do not share it with anyone.</p>
+{% endblock %}

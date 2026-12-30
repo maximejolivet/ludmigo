@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Routing\Attribute\Route;
 
 // Envoie un lien de réinitialisation. Réponse identique que le compte existe ou non (pas d'énumération)
@@ -52,28 +52,14 @@ final class PasswordResetRequestController
         return new JsonResponse(['message' => self::MESSAGE], Response::HTTP_ACCEPTED);
     }
 
-    private function email(User $user, string $link): Email
+    private function email(User $user, string $link): TemplatedEmail
     {
-        return (new Email())
+        return (new TemplatedEmail())
             ->from($this->mailFrom)
             ->to($user->getEmail())
             ->subject('Réinitialisation de votre mot de passe Ludmigo / Reset your Ludmigo password')
-            ->text(implode("\n", [
-                'Bonjour,',
-                '',
-                'Pour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure, à usage unique) :',
-                $link,
-                '',
-                'Si vous n\'êtes pas à l\'origine de cette demande, ignorez ce message.',
-                '',
-                '---',
-                '',
-                'Hello,',
-                '',
-                'To choose a new password, open this link (valid for 1 hour, single use):',
-                $link,
-                '',
-                'If you did not ask for this, ignore this message.',
-            ]));
+            ->htmlTemplate('emails/password_reset.html.twig')
+            ->textTemplate('emails/password_reset.txt.twig')
+            ->context(['link' => $link]);
     }
 }

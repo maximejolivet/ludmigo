@@ -14,6 +14,7 @@ use Symfony\Component\Mime\Email;
 // Password reset (needs the ludmigo_test database)
 final class PasswordResetTest extends WebTestCase
 {
+    use EmailCodeSignInTrait;
     use MailerAssertionsTrait;
 
     private const PASSWORD = 'correct-horse-1';
@@ -77,8 +78,7 @@ final class PasswordResetTest extends WebTestCase
         $this->post('/api/auth/password/reset', ['token' => $token, 'password' => self::NEW_PASSWORD]);
         $this->assertResponseStatusCodeSame(204);
 
-        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::NEW_PASSWORD]);
-        $this->assertResponseIsSuccessful();
+        $this->signInWithEmailCode('ada@example.com', self::NEW_PASSWORD);
 
         $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
         $this->assertResponseStatusCodeSame(401);
@@ -103,8 +103,7 @@ final class PasswordResetTest extends WebTestCase
     // Changing the password revokes sessions: the refresh token no longer works
     public function testResetRevokesRefreshTokens(): void
     {
-        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
-        $refresh = json_decode((string) $this->client->getResponse()->getContent(), true)['refresh_token'];
+        $refresh = $this->signInWithEmailCode('ada@example.com', self::PASSWORD)['refresh_token'];
 
         $token = $this->requestResetAndGetToken();
         $this->post('/api/auth/password/reset', ['token' => $token, 'password' => self::NEW_PASSWORD]);

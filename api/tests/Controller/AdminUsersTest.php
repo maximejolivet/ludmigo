@@ -12,6 +12,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 // /api/users resource: reserved for administrators, never the password
 final class AdminUsersTest extends WebTestCase
 {
+    use EmailCodeSignInTrait;
+    use \Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
+
     private KernelBrowser $client;
 
     protected function setUp(): void
@@ -27,9 +30,8 @@ final class AdminUsersTest extends WebTestCase
     {
         $json = ['CONTENT_TYPE' => 'application/json'];
         $this->client->request('POST', '/api/auth/register', server: $json, content: json_encode(['email' => $email, 'password' => 'correct-horse-1', 'pseudo' => $pseudo, 'acceptTerms' => true], \JSON_THROW_ON_ERROR));
-        $this->client->request('POST', '/api/auth/login', server: $json, content: json_encode(['email' => $email, 'password' => 'correct-horse-1'], \JSON_THROW_ON_ERROR));
 
-        return json_decode((string) $this->client->getResponse()->getContent(), true)['token'];
+        return $this->signInWithEmailCode($email, 'correct-horse-1')['token'];
     }
 
     private function promote(string $email): void
@@ -65,8 +67,7 @@ final class AdminUsersTest extends WebTestCase
         $this->promote('boss@example.com');
         // Le rôle est lu en base à chaque requête : on se reconnecte pour obtenir un jeton frais
         // The role is read from the database on each request: sign in again for a fresh token
-        $this->client->request('POST', '/api/auth/login', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(['email' => 'boss@example.com', 'password' => 'correct-horse-1'], \JSON_THROW_ON_ERROR));
-        $token = json_decode((string) $this->client->getResponse()->getContent(), true)['token'];
+        $token = $this->signInWithEmailCode('boss@example.com', 'correct-horse-1')['token'];
 
         $this->client->request('GET', '/api/users', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'HTTP_ACCEPT' => 'application/ld+json']);
 
@@ -86,8 +87,7 @@ final class AdminUsersTest extends WebTestCase
         $this->promote('boss@example.com');
         static::getContainer()->get(EntityManagerInterface::class)->getConnection()
             ->executeStatement('UPDATE user SET deleted_at = NOW() WHERE email = ?', ['gone@example.com']);
-        $this->client->request('POST', '/api/auth/login', server: ['CONTENT_TYPE' => 'application/json'], content: json_encode(['email' => 'boss@example.com', 'password' => 'correct-horse-1'], \JSON_THROW_ON_ERROR));
-        $token = json_decode((string) $this->client->getResponse()->getContent(), true)['token'];
+        $token = $this->signInWithEmailCode('boss@example.com', 'correct-horse-1')['token'];
         $server = ['HTTP_AUTHORIZATION' => 'Bearer '.$token, 'HTTP_ACCEPT' => 'application/ld+json'];
 
         $this->client->request('GET', '/api/users', server: $server);

@@ -12,6 +12,9 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 // Sign-up and sign-in flow (needs the ludmigo_test database)
 final class AuthTest extends WebTestCase
 {
+    use EmailCodeSignInTrait;
+    use \Symfony\Bundle\FrameworkBundle\Test\MailerAssertionsTrait;
+
     private const PASSWORD = 'correct-horse-1';
 
     private KernelBrowser $client;
@@ -103,10 +106,7 @@ final class AuthTest extends WebTestCase
     public function testLoginReturnsUsableToken(): void
     {
         $this->register();
-        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
-
-        $this->assertResponseIsSuccessful();
-        $token = json_decode((string) $this->client->getResponse()->getContent(), true)['token'];
+        $token = $this->signInWithEmailCode('ada@example.com', self::PASSWORD)['token'];
         $this->assertNotEmpty($token);
 
         $this->client->request('GET', '/api/me', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$token]);
@@ -144,9 +144,8 @@ final class AuthTest extends WebTestCase
     private function login(): array
     {
         $this->register();
-        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
 
-        return json_decode((string) $this->client->getResponse()->getContent(), true);
+        return $this->signInWithEmailCode('ada@example.com', self::PASSWORD);
     }
 
     // La connexion renvoie aussi un refresh token, qui donne un nouveau JWT valide
@@ -183,5 +182,101 @@ final class AuthTest extends WebTestCase
 
         $this->post('/api/auth/refresh', ['refresh_token' => $tokens['refresh_token']]);
         $this->assertResponseStatusCodeSame(401);
+    }
+
+    // Étape 1 : le mot de passe valide n'ouvre rien, il envoie un code (202, sans jeton)
+    // Step 1: a valid password opens nothing, it sends a code (202, no token)
+    public function testLoginSendsCodeWithoutTokens(): void
+    {
+        $this->register();
+        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+
+        $this->assertResponseStatusCodeSame(202);
+        $body = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('code_sent', $body['status']);
+        $this->assertArrayNotHasKey('token', $body);
+        $this->assertEmailCount(1);
+    }
+
+    // Cinq mauvais codes bloquent le code : même le bon est refusé ensuite
+    // Five wrong codes lock the code: even the right one is refused afterwards
+    public function testFiveWrongCodesLockTheCode(): void
+    {
+        $this->register();
+        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+        $real = $this->codeFromTestEmail();
+        $wrong = '000000' === $real ? '000001' : '000000';
+
+        for ($i = 0; $i < 5; ++$i) {
+            $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $wrong]);
+            $this->assertResponseStatusCodeSame(422);
+        }
+        $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $real]);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    // Un code ne sert qu'une fois
+    // A code can be used only once
+    public function testCodeIsSingleUse(): void
+    {
+        $this->register();
+        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+        $code = $this->codeFromTestEmail();
+
+        $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $code]);
+        $this->assertResponseIsSuccessful();
+        $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $code]);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    // Une nouvelle connexion invalide le code précédent
+    // A new sign-in invalidates the previous code
+    public function testNewCodeInvalidatesPreviousOne(): void
+    {
+        $this->register();
+        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+        $first = $this->codeFromTestEmail();
+        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+        $second = $this->codeFromTestEmail();
+
+        if ($first !== $second) {
+            $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $first]);
+            $this->assertResponseStatusCodeSame(422);
+        }
+        $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $second]);
+        $this->assertResponseIsSuccessful();
+    }
+
+    // Un code expiré (plus de 10 minutes) est refusé
+    // An expired code (over 10 minutes) is refused
+    public function testExpiredCodeIsRejected(): void
+    {
+        $this->register();
+        $this->post('/api/auth/login', ['email' => 'ada@example.com', 'password' => self::PASSWORD]);
+        $code = $this->codeFromTestEmail();
+        static::getContainer()->get(EntityManagerInterface::class)->getConnection()
+            ->executeStatement('UPDATE email_code SET expires_at = NOW() - INTERVAL 1 MINUTE');
+
+        $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $code]);
+        $this->assertResponseStatusCodeSame(422);
+    }
+
+    // L'inscription ne donne pas de session : le code valide ouvre le compte et marque l'email vérifié
+    // Sign-up gives no session: the valid code opens the account and marks the email verified
+    public function testSignUpIsOpenedByTheCode(): void
+    {
+        $this->register();
+        $this->assertResponseStatusCodeSame(201);
+        $body = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertSame('email_code', $body['verification']);
+        $this->assertArrayNotHasKey('token', $body);
+
+        $this->post('/api/auth/code/verify', ['email' => 'ada@example.com', 'code' => $this->codeFromTestEmail()]);
+        $this->assertResponseIsSuccessful();
+        $this->assertNotEmpty(json_decode((string) $this->client->getResponse()->getContent(), true)['token']);
+
+        $verified = static::getContainer()->get(EntityManagerInterface::class)->getConnection()
+            ->fetchOne('SELECT email_verified_at FROM user WHERE email = ?', ['ada@example.com']);
+        $this->assertNotNull($verified);
     }
 }

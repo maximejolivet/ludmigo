@@ -8,7 +8,8 @@ use App\Dto\RegisterRequest;
 use App\Entity\Consent;
 use App\Entity\User;
 use App\Enum\ConsentType;
-use App\Service\WelcomeEmail;
+use App\Service\EmailCodeService;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,7 +23,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 // Sign-up: creates an account with ROLE_USER (never ROLE_ADMIN)
 final class RegisterController
 {
-    public function __construct(private readonly WelcomeEmail $welcome)
+    public function __construct(private readonly EmailCodeService $codes)
     {
     }
 
@@ -49,12 +50,19 @@ final class RegisterController
         $em->persist(new Consent($user, ConsentType::Rgpd, $payload->acceptTerms));
         $em->persist(new Consent($user, ConsentType::Newsletter, $payload->acceptNewsletter));
         $em->flush();
-        $this->welcome->send($user, $payload->acceptNewsletter);
+
+        // Le compte ne s'ouvre qu'après le code reçu par email / The account opens only after the code received by email
+        try {
+            $this->codes->sendNew($user);
+        } catch (TransportExceptionInterface) {
+            // Le code se redemande à la connexion / The code can be requested again at sign-in
+        }
 
         return new JsonResponse([
             'id' => (string) $user->getId(),
             'email' => $user->getEmail(),
             'pseudo' => $user->getPseudo(),
+            'verification' => 'email_code',
         ], Response::HTTP_CREATED);
     }
 
